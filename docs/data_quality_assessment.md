@@ -1,4 +1,4 @@
-# Pre-Integration Data Quality Assessment
+# Data Quality Assessment
 
 ## 1. Hospital General Information Dataset
 
@@ -52,3 +52,68 @@ All three datasets share a Facility ID as a common hospital identifier.
 - No duplicate Facility ID and Measure ID combinations were identified in the two measure-level datasets.
 
 The consistent formatting of the Facility IDs and the overlap between datasets support the feasibility of integration. The Hospital General information dataset serves as the primary dataset, while the other two datasets provide patient experience and clinical outcome measures.
+
+## 5. Post-Integration Data Quality Assessment
+
+The integrated dataset was assessed using `scripts/integration/profile_integrated_data.py` to determine whether integration was successful and identify any remaining data quality limitations.
+
+**Dataset:** `data/integrated/integrated_hospitals.csv`
+
+**Dimensions:** 5,419 records and 40 columns.
+
+**Unit of observation:** One hospital per Facility ID.
+
+### Completeness
+
+All hospital identification and descriptive variables are complete. However, unavailable hospital ratings, patient experience scores, and clinical outcome measures remain in the integrated dataset.
+
+| Measure | Hospitals | Percentage |
+| --- | --- | --- |
+| Available overall hospital rating | 3,174 | 58.57% |
+| At least one HCAHPS score | 3,181 | 58.70% |
+| At least one clinical outcome score | 4,289 | 79.15% |
+| Both HCAHPS and clinical outcome scores | 3,149 | 58.11% |
+| All 31 patient experience and clinical measures | 651 | 12.01% |
+
+Missingness varies considerably between clinical outcome measures. For example, 21.66% of Hybrid_HWM values are unavailable, compared to 84.11% of MORT_30_CABG values.
+
+Missing values were retained rather than replaced or estimated. The availability of specific measures determines the number of hospitals that can be included in individual analyses.
+
+### Accuracy
+
+Hospital ratings, HCAHPS linear mean scores, and clinical outcome scores were compared against the corresponding values in the cleaned source datasets.
+
+All three comparisons confirmed that the original numerical values were preserved during integration.
+
+Hospital overall ratings remained within the expected range of 1-5, while available HCAHPS linear mean scores ranged from 58 to 100. Clinical outcome scores were assessed within the context of their respective measures because they use different definitions and scales.
+
+These checks provide evidence that integration did not introduce numerical errors. However, the accuracy of the original CMS observations was not independently verified.
+
+### Timeliness
+
+The HCAHPS Patient Survey covers January 1, 2025 through December 31, 2025.
+
+The Complications and Deaths dataset contains multiple reporting periods:
+
+- April 1, 2023 through March 31, 2025.
+- July 1, 2024 through June 30, 2025.
+- July 1, 2023 through June 30, 2025.
+- July 1, 2022 through June 30, 2025.
+
+The reporting periods partially overlap but are not identical. Therefore, the integrated dataset does not represent hospital performance over a single uniform reporting period.
+
+Reporting dates remain available in the cleaned source datasets but were not included in the integrated analytical dataset.
+
+### Consistency
+
+The integrated dataset contains 5,419 unique Facility IDs, with no missing or duplicate identifiers. All Facility IDs retain their original six-character format.
+
+All hospitals from Hospital General Information were retained during integration. The HCAHPS and clinical outcome measures were transformed into separate columns, producing a consistent structure with one record per hospital.
+
+These results confirm that the integration did not introduce duplicate hospital records or remove hospitals from the primary dataset.
+
+### Overall Assessment
+
+The integration was reasonably successful because all primary hospital records were preserved, the original numerical scores remained unchanged, and the resulting dataset contains no duplicate or missing Facility IDs.
+
+The primary remaining limitations are missing measure values and differences in reporting periods. These limitations affect the interpretation and generalizability of the analysis but do not prevent meaningful comparisons between available patient experience scores and clinical outcomes.
