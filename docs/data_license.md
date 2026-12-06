@@ -7,7 +7,7 @@ All three original datasets used in this project were obtained from the Centers 
 According to CMS, works of the United States Government are in the public domain and may be reused without permission. Attribution to the original agency is appreciated.
 
 | Dataset | Source | License |
-| --- | --- |
+| --- | --- | --- |
 | Hospital General Information | [CMS](https://data.cms.gov/provider-data/dataset/xubh-q36u) | Public Domain |
 | HCAHPS Patient Survey | [CMS](https://data.cms.gov/provider-data/dataset/dgck-syfz) | Public Domain |
 | Hospital Complications and Deaths | [CMS](https://data.cms.gov/provider-data/dataset/ynj2-r877) | Public Domain |
