@@ -14,7 +14,7 @@ According to CMS, works of the United States Government are in the public domain
 
 ## 2. Processed and Integrated Data
 
-The cleaned and integrated datasets were derived from publicly available CMS data. Our performed data cleaning, transformation, integration, and analysis.
+The cleaned and integrated datasets were derived from publicly available CMS data. Our team performed data cleaning, transformation, integration, and analysis.
 
 To the extent that our team holds any rights in the processed and integrated datasets, those rights are waived under the Creative Commons CC0 1.0 Universal Public Domain Dedication.
 
@@ -36,6 +36,6 @@ The original software and workflow scripts developed by our team are licensed un
 
 ## 5. References
 
-- [CMS Hospital Data Documentation](https://data.cms.gov.provider-data/topics/hospitals/about-data/)
+- [CMS Hospital Data Documentation](https://data.cms.gov/provider-data/topics/hospitals/about-data/)
 - [CMS Data Usage Information](https://data.cms.gov/about)
 - [Creative Commons CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
