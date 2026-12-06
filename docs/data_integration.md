@@ -16,7 +16,7 @@ The three datasets contained different numbers of records per hospital:
 
 Since HCAHPS and Complications and Deaths contained multiple records per hospital, directly joining the datasets would create unnecessary duplicated records.
 
-To address this, SQL PIVOT operations were used to transform the HCAHPA and Complications and Deaths datasets into a wide format, where each measure could be a separate column.
+To address this, SQL PIVOT operations were used to transform the HCAHPA and Complications and Deaths datasets into a wide format, where each measure became a separate column.
 
 The transformed datasets were then integrated with Hospital General Information using LEFT JOIN operations on Facility ID.
 
@@ -55,7 +55,7 @@ These results confirm that the integration preserved all hospitals from Hospital
 
 Not all hospitals have available patient experience or clinical outcome scores. Missing values were retained to avoid introducing unsupported information.
 
-Additionally, the datasets contain measures with different reporting periods, definitions, and scales. These differences will need to be considered when analyzing relationships between patient experience and clinical outcomes.
+Additionally, the datasets contain measures with different reporting periods, definitions, and scales. These differences were considered when analyzing the relationships between patient experience and clinical outcomes and remain a limitation of our analysis.
 
 The integrated dataset can be used to examine associations between hospital characteristics, patient experience, and clinical outcomes, but the results cannot establish causation.
 
@@ -71,13 +71,23 @@ The integration was performed using a Python script containing DuckDB SQL querie
 
 **Integration script:**
 
-- `scripts/integration/integrated_hospitals.csv`
+- `scripts/integration/integrated_hospitals.py`
 
 **Output file:**
 
-- `data/integrated/integrated_hospital.csv`
+- `data/integrated/integrated_hospitals.csv`
 
 The script can be executed from the repository's root directory using:
 
-`python scripts/integration/integrate_hospitals.py`
+`python scripts/integration/integrated_hospitals.py`
+
+The integrated dataset was assessed for accuracy, completeness, timeliness, and consistency using:
+
+`python scripts/integration/profile_integrated_data.py`
+
+Both scripts are executed automatically as part of workflow 2:
+
+`python scripts/run_workflow_2.py`
+
+
 
