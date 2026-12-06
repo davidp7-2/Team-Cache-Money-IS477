@@ -1,0 +1,3 @@
+# Preserve original dataset bytes for SHA-256 verification
+data/raw/*.csv -text
+data/raw/*.zip -text
