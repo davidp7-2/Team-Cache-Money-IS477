@@ -9,7 +9,7 @@ Our project uses three datasets from the Centers for Medicare & Medicaid Service
 
 We acquire the datasets programmatically to support transparency, data integration, and reproducibility.
 
-This document currently describes acquisition of the Hospital General Information and HCAHPS Patient Survey datasets. **Acquisition details for the remaining dataset will be added as its script is completed.**
+The original versions of all three datasets are preserved in the GitHub repository. The acquisition workflow makes sure that the original files are available, verifies their integrity using SHA-256 checksums, and prepares the datasets for subsequent cleaning and integration.
 
 ## 2. Hospital General Information
 
@@ -25,11 +25,12 @@ This document currently describes acquisition of the Hospital General Informatio
 
 ### Acquisition Process
 
-1. The python script sends an HTTP request to retrieve the CMS dataset
-2. The response is checked for HTTP errors
-3. The downloaded data is saved as a CSV in `data/raw/`.
-4. A SHA-256 hash is calculated to verify the file's integrity.
-5. The original CSV is prepared without modification
+1. The Hospital General Information dataset was originally downloaded from the originally downloaded CMS Provider Data Catalog and saved to `data/raw/`
+2. The original CSV is stored in the GitHub repository to preserve the version used in our project
+3. The acquisition script calculates the SHA-256 checksum of the original CSV
+4. The calculated checksum is compared against the expected checksum stored in `data/raw/Hospital_General_Information.sha256`
+5. The script exits with an error if the checksums don't match
+6. The original CSV is preserved without modification
 
 ### Integrity Verification
 
@@ -47,10 +48,7 @@ From the root directory of the GitHub repository, run:
 
 `python scripts/acquisitions/acquire_hospital_data.py`
 
-The script retrieves the dataset and saves it to the specified location.
-
-The script's hash-verification procedure should be reviewed if CMS publishes a newer version of the dataset.
-
+The script verifies the integrity of the original dataset stored in the repository. Preserving this version ensures that future CMS data updates do not affect the reproducibility of our results.
 
 ## 3. HCAHPS Patient Survey
 
@@ -109,13 +107,13 @@ An earlier reduced file (patient_survey_reduced.csv, reporting period October 1,
 
 **Downloaded file:** `data/raw/Complications_and_Deaths-Hospital.csv` (22,133 KB)
 
-**Integrity verification:** SHA-256 checksum documented below; no separate acquisition script.
+**Integrity script:** `scripts/acquisitions/acquire_complications_data.py`
 
 ### Acquisition Process
 
 1. The Complications and Deaths – Hospital dataset was downloaded directly from the CMS Provider Data Catalog and saved to `data/raw/`.
 2. The original CSV is stored in the GitHub repository, preserving the exact source file used in the project.
-3. The SHA-256 checksum of the downloaded file was recorded to allow independent verification of the file's integrity.
+3. The integrity script calculates the SHA-256 checksum of the original CSV and compares it against the expected checksum stored in `data/raw/Complications_and_Deaths-Hospital.sha256`. The script exits with an error if the checksums do not match.
 4. The full original dataset was imported directly into OpenRefine for data cleaning and preprocessing. No reduction script or intermediate subset was necessary.
 
 ### Integrity Verification
@@ -130,6 +128,36 @@ Since the CMS datasets may be updated, a newly downloaded version could have a d
 
 ### Reproducing Data Acquisition
 
-The original dataset is included in the GitHub repository under `data/raw/`. No acquisition or reduction scripts are required to reproduce the data import process.
+The original dataset is included in the GitHub repository under `data/raw/`.
+
+From the root directory of the GitHub repository, run:
+
+`python scripts/acquisitions/acquire_complications_data.py`
+
+The script verifies the integrity of the original CSV using its SHA-256 checksum.
 
 To reproduce the initial data preparation, import `Complications_and_Deaths-Hospital.csv` directly into OpenRefine and apply the project's documented cleaning procedures.
+
+No reduction script is required for this dataset.
+
+## 5. Reproducing Data Acquisition
+
+All three original datasets are stored in `data/raw/`. Each stored dataset is smaller than 50 MB, allowing the original data to be included directly in the repository.
+
+The `scripts/acquisitions/download_raw_data.py` script checks whether the original datasets are available locally. If there is a missing file, the script retrieves a preserved version from a specific GitHub commit and verifies its SHA-256 checksum.
+
+The following scripts independently verify the integrity of each original dataset:
+
+-`scripts/acquisitions/acquire_hospital_data.py`
+-`scripts/acquisitions/acquire_hcahps_data.py`
+-`scripts/acquisitions/acquire_complications_data.py`
+
+The `scripts/preprocessing/reduce_hcahps_data.py` script then recreates the reduced HCAHPS dataset from the original ZIP file.
+
+To execute the complete acquisition and pre-integration profiling workflow, run the following command from the repository root:
+
+`python scripts/run_workflow_1.py`
+
+This workflow prepares the datasets for cleaning in OpenRefine without requiring changes to file paths or source code.
+
+Preserving the original dataset versions makes sure that updates to the CMS Provider Data Catalog do not change the results of our project.
