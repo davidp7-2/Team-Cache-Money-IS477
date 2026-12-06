@@ -35,7 +35,7 @@
   "inLanguage": "en",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
   "spatialCoverage": {
-    "@types": "Place",
+    "@type": "Place",
     "name": "United States and U.S. territories"
   },
   "isBasedOn": [
