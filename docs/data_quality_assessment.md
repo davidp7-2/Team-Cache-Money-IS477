@@ -8,7 +8,7 @@ Accuracy: The Hospital General Information dataset was assessed for accuracy by 
 
 Since the dataset is published by the Centers for Medicare & Medicaid Services (CMS), it is considered a credible source of hospital information. However, the accuracy of individual hospital names, addresses, and reported rating was not independently verified against external sources. Therefore, while the assessed values appear valid, their accuracy cannot be fully confirmed without additional verification. 
 
-Timeliness: The Hospital General Information dataset was last modified on October 26, 2026, so it is considered timely for the purposes of this project. However, this date reflects the dataset's modification rather than necessarily the reporting periods of the underlying hospital ratings. Additional examination of the reporting periods in the HCAHPS and Complications and Deaths datasets will be necessary to determine whether the datasets are compatible for integration.
+Timeliness: The Hospital General Information dataset was last modified on October 26, 2026, so it is considered timely for the purposes of this project. However, this date reflects the dataset's modification rather than necessarily the reporting periods of the underlying hospital ratings. The reporting periods of the HCAHPS and Complications and Deaths datasets were reviewed before integration. Differences in reporting periods were identified and retained as a limitation of the analysis.
 
 Consistency: The Hospital General Information dataset was assessed for consistency by examining Facility IDs, state abbreviations, and other hospital identification variables. All Facility IDs follow a consistent six-character format, and no duplicate Facility IDs were identified among the 5,419 records. State values are consistently represented using two-letter abbreviations, and Hospital Overall Ratings follow a standardized scale of 1-5 or are marked as "Not Available."
 
@@ -30,12 +30,25 @@ Integration feasibility: All 4,787 HCAHPS Facility IDs appear in the Complicatio
 
 ## 3. Complications and Deaths Dataset
 
-Completeness: The Hospital Complications and Deaths dataset contains 95,740 records and 18 variables. These include hospital identification variables such as Facility ID, Facility Name, Address, City/Town, State, ZIP Code, County/Parish, and Telephone Number, as well as measure-specific variables such as Measure ID, Measure Name, Compared to National, Denominator, Score, Lower Estimate, Higher Estimate, Footnote, Start Date, and End Date. The dataset contains multiple records for individual hospitals because each hospital reports results for multiple quality measures and reporting periods. Therefore, repeated Facility IDs are expected and do not necessarily indicate duplicate records. Approximately 46% of Score entries are missing, which limits the ability to evaluate certain hospital outcomes. However, the remaining variables are complete, allowing hospitals to be identified and other measure-specific information to be analyzed.
+Completeness: The Hospital Complications and Deaths dataset contains 95,740 records and 18 variables. These include hospital identification variables such as Facility ID, Facility Name, Address, City/Town, State, ZIP Code, County/Parish, and Telephone Number, as well as measure-specific variables such as Measure ID, Measure Name, Compared to National, Denominator, Score, Lower Estimate, Higher Estimate, Footnote, Start Date, and End Date. The dataset contains multiple records for individual hospitals because each hospital reports results for multiple quality measures and reporting periods. Therefore, repeated Facility IDs are expected and do not necessarily indicate duplicate records. Approximately 46% of Score entries are missing, which limits the ability to evaluate certain hospital outcomes. However, hospital identification variables and measure identifiers are complete, allowing hospitals to be reliably identified and integrated with the other datasets.
 
-Accuracy: Since the dataset is published by the Centers for Medicare & Medicaid Services (CMS), it is considered a credible source of hospital quality information. However, individual hospital results were not independently verified against external sources. Score values are heavily concentrated between 1 and 20, although many extend up to 100 and one reaches 110. While this range may initially appear unusual, the available documentation does not clearly establish the acceptable range for every measure. 
+Accuracy: Since the dataset is published by the Centers for Medicare & Medicaid Services (CMS), it is considered a credible source of hospital quality information. However, individual hospital results were not independently verified against external sources. Score values are heavily concentrated between 1 and 20, although many extend up to 100 and one reaches 100.92. While this range may initially appear unusual, the available documentation does not clearly establish the acceptable range for every measure. 
 
 Timeliness: The dataset includes reporting periods with ending dates as recent as June 30, 2025. While this provides relatively recent historical information, the absence of reporting periods after that date suggests that newer hospital performance data may not be reflected. The dataset remains useful for analyzing hospital outcomes, although it may not represent the most current performance.
 
 Consistency: The dataset was assessed for consistency by examining Facility IDs, state abbreviations, and other hospital identification variables. Facility IDs follow a consistent six-character format, while state values use two-letter abbreviations. Formatting for other variables, including dates, remained consistent as well. The only inconsistency was that the comparison to national benchmarks contained some values that varied slightly but ultimately conveyed the same message. 
 
 Overall, there were no major formatting or consistency issues identified that couldn't be easily addressed. The hospitals in the dataset can be easily identified, and although many entries did not contain a score, the vast majority do allow for analysis to be done. The uniqueness and formatting of Facility IDs allows for identification across all three datasets which ultimately preserves the usefulness and ease of use of the dataset.
+
+## 4. Integration Feasibility
+
+All three datasets share a Facility ID as a common hospital identifier.
+
+- Hospital General Information contains 5,419 unique hospitals.
+- HCAHPS Patient Survey contains 4,787 unique hospitals.
+- Complications and Deaths contains 4,787 unique hospitals.
+- A total of 4,768 hospitals appear in all three datasets.
+- No duplicate Facility IDs were identified in Hospital General Information.
+- No duplicate Facility ID and Measure ID combinations were identified in the two measure-level datasets.
+
+The consistent formatting of the Facility IDs and the overlap between datasets support the feasibility of integration. The Hospital General information dataset serves as the primary dataset, while the other two datasets provide patient experience and clinical outcome measures.
