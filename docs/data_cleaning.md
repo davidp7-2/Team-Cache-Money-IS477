@@ -10,7 +10,7 @@
 
 ### 1. Overview
 
-The Hospital General Information dataset contains 5,419 hospital records. Before integration with he HCAHPS Patient Survey and Complications & Deaths datasets, we assessed the quality of the data using OpenRefine.
+The Hospital General Information dataset contains 5,419 hospital records. Before integration with the HCAHPS Patient Survey and Complications & Deaths datasets, we assessed the quality of the data using OpenRefine.
 
 The dataset was generally consistent and well-structured, requiring minimal cleaning. In addition to addressing missing values and data types, we removed 29 unnecessary columns and retained nine columns relevant to our research question and integration process.
 
@@ -223,17 +223,52 @@ The repeated Facility IDs reflect the dataset's measure-level structure rather t
 
 ### 3. Cleaning Operations
 
-**Operation 1: Review Score Values**
+**Operation 1: Standardize Identifiers**
 
-Examined the Score distribution to identify unusual values and potential inconsistencies. Most observations fell between 1 and 20, although many extended to 100 and one exceeded 100. These values were evaluated in the context of their associated measures rather than automatically removed.
+Converted Facility ID and ZIP Code to strings using OpenRefine's value.toString() transformation.
 
-**Operation 2: Evaluate Missing Scores**
+This preserved identifier formatting and supported consistent integration across datasets.
 
-Reviewed missing Score values and distinguished unavailable results from actual numerical scores. Missing values or non-numeric entries were replaced will null values.
+**Operation 2: Remove Unnecessary Whitespace**
 
-**Operation 3: Preserve Measure-Level Records**
+Applied the value.trim() transformation to selected text and measure-related columns.
 
-Retained repeated Facility IDs because each record represents a potentially distinct quality measure. Removing these records would eliminate valid hospital-level information.
+This improved formatting consistency and prevented unnecessary whitespace from affecting comparisons or numeric conversions.
+
+**Operation 3: Standardize National Comparison Categories**
+
+Standardized equivalent categories in the Compared to National column:
+
+- "Better Than the National Value" became "Better Than the National Rate".
+- "No Different Than the National Value" became "No Different Than the National Rate".
+- "Worse Than the National Value" became "Worse Than the National Rate".
+
+This reduced semantic inconsistencies between categories representing equivalent comparisons.
+
+**Operation 4: Standardize Numeric Values**
+
+Converted the following columns to numeric values:
+
+- Denominator
+- Score
+- Lower Estimate
+- Higher Estimate
+
+GREL expression: if(isError(value.toNumber()), null, value.toNumber())
+
+Unavailable and non-numeric values were converted to null rather than zero. This allowed valid numerical values to be used during analysis without introducing unsupported observations.
+
+**Operation 5: Standardize Dates**
+
+Converted Start Date and End Date from MM/DD/YYYY text to ISO 8601 dates using value.toDate("MM/dd/yyyy").
+
+This improved date consistency and supported comparisons of reporting periods across datasets.
+
+**Operation 6: Preserve Measure-Level Records**
+
+Retained repeated Facility IDs because each record represents a hospital-specific quality measure.
+
+All 95,740 records and 18 columns were retained during cleaning.
 
 ### 4. Additional Validation
 
