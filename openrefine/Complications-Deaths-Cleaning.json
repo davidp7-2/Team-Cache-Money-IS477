@@ -227,11 +227,11 @@
       "mode": "row-based"
     },
     "columnName": "Denominator",
-    "expression": "grel:if(isNumeric(value), value.toNumber(), null)",
+    "expression": "grel:if(isError(value.toNumber()), null, value.toNumber())",
     "onError": "keep-original",
     "repeat": false,
     "repeatCount": 10,
-    "description": "Text transform on cells in column Denominator using expression grel:if(isNumeric(value), value.toNumber(), null)"
+    "description": "Text transform on cells in column Denominator using expression grel:if(isError(value.toNumber()), null, value.toNumber())"
   },
   {
     "op": "core/text-transform",
@@ -240,11 +240,11 @@
       "mode": "row-based"
     },
     "columnName": "Score",
-    "expression": "grel:if(isNumeric(value), value.toNumber(), null)",
+    "expression": "grel:if(isError(value.toNumber()), null, value.toNumber())",
     "onError": "keep-original",
     "repeat": false,
     "repeatCount": 10,
-    "description": "Text transform on cells in column Score using expression grel:if(isNumeric(value), value.toNumber(), null)"
+    "description": "Text transform on cells in column Score using expression grel:if(isError(value.toNumber()), null, value.toNumber())"
   },
   {
     "op": "core/text-transform",
@@ -253,11 +253,11 @@
       "mode": "row-based"
     },
     "columnName": "Lower Estimate",
-    "expression": "grel:if(isNumeric(value), value.toNumber(), null)",
+    "expression": "grel:if(isError(value.toNumber()), null, value.toNumber())",
     "onError": "keep-original",
     "repeat": false,
     "repeatCount": 10,
-    "description": "Text transform on cells in column Lower Estimate using expression grel:if(isNumeric(value), value.toNumber(), null)"
+    "description": "Text transform on cells in column Lower Estimate using expression grel:if(isError(value.toNumber()), null, value.toNumber())"
   },
   {
     "op": "core/text-transform",
@@ -266,11 +266,11 @@
       "mode": "row-based"
     },
     "columnName": "Higher Estimate",
-    "expression": "grel:if(isNumeric(value), value.toNumber(), null)",
+    "expression": "grel:if(isError(value.toNumber()), null, value.toNumber())",
     "onError": "keep-original",
     "repeat": false,
     "repeatCount": 10,
-    "description": "Text transform on cells in column Higher Estimate using expression grel:if(isNumeric(value), value.toNumber(), null)"
+    "description": "Text transform on cells in column Higher Estimate using expression grel:if(isError(value.toNumber()), null, value.toNumber())"
   },
   {
     "op": "core/text-transform",
