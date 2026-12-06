@@ -1,0 +1,72 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Hospital Patient Experience and Clinical Outcomes",
+  "description": "This project examines whether higher hospital patient experience scores are associated with lower complication and mortality rates. Three datasets from the Centers for Medicare & Medicaid Services (CMS) were assessed, cleaned, and integrated using Facility ID. The final integrated dataset contains 5,419 hospitals and 40 variables.",
+  "creator": [
+    {
+      "@type": "Person",
+      "name": "David Podczerwinski"
+    },
+    {
+      "@type": "Person",
+      "name": "John Lewis"
+    },
+    {
+      "@type": "Person",
+      "name": "Eshan Patel"
+    },
+    {
+      "@type": "Person",
+      "name": "Elle Crisostomo"
+    }
+  ],
+  "keywords": [
+    "Hospital quality",
+    "Patient experience",
+    "HCAHPS",
+    "Mortality rates",
+    "Complication rates",
+    "Data Integration",
+    "Data curation",
+    "CMS"
+  ],
+  "url": "https://github.com/davidp7-2/Team-Cache-Money-IS477",
+  "inLanguage": "en",
+  "spatialCoverage": {
+    "@types": "Place",
+    "name": "United States and U.S. territories"
+  },
+  "isBasedOn": [
+    {
+      "@type": "Dataset",
+      "name": "Hospital General Information",
+      "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u"
+    },
+    {
+      "@type": "Dataset",
+      "name": "HCAHPS Patient Survey",
+      "url": "https://data.cms.gov/provider-data/dataset/dgck-syfz"
+    },
+    {
+      "@type": "Dataset",
+      "name": "Hospital Complications and Deaths",
+      "url": "https://data.cms.gov/provider-data/dataset/ynj2-r877"
+    }
+  ],
+  "measurementTechnique": "Hospital-level data integration using Facility ID, followed by descriptive statistics and correlation analysis.",
+  "variableMeasured": [
+    "Hospital characteristics",
+    "Hospital overall rating",
+    "Patient experience scores",
+    "Hospital complication rates",
+    "Hospital mortality rates",
+    "Patient safety indicators"
+  ],
+  "distribution": {
+    "@type": "DataDownload",
+    "name": "Integrated Hospital Dataset",
+    "encodingFormat": "text/csv",
+    "contentUrl": "https://raw.githubusercontent.com/davidp7-2/Team-Cache-Money-IS477/main/data/integrated/integrated_hospitals.csv"
+  }
+}
