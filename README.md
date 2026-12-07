@@ -1,9 +1,11 @@
 # Cache Money Data Science Project
 
 ## Overview
+
 This repository contains the code, datasets or data references, documentation, and analysis for our IS477 course project.
 
 ## Team
+
 Team Member 1: David Podczerwinski
 
 Team Member 2: John Lewis
@@ -13,6 +15,7 @@ Team Member 3: Eshan Patel
 Team Member 4: Elle Crisostomo
 
 ## Repository Structure
+
 ProjectPlan.md - Project objective, research questions, datasets, timeline, and constraints.
 
 data/raw/ - Original datasets
@@ -28,6 +31,54 @@ outputs/ - Charts, tables, and analysis results
 Source: https://data.cms.gov/provider-data/dataset/dgck-syfz 
 
 The original dataset was reduced to include measure ending in LINEAR_SCORE and selected columns that are relevant towards our project. This subset retains the most important columns while reducing the file size for easier storage and sharing on GitHub. The original dataset is stored locally.
+
+## Summary
+
+## Data profile
+
+## Data quality
+
+The three datasets were obtained from the Centers for Medicare & Medicaid Services (CMS). They were evaluated across four dimensions: accuracy, completeness, timeliness, and consistency. These assessments were done both before and after data integration to assess the potential limitations and determine whether the datasets were fit for analysis. This was also done to ensure that the integrity of the original data was preserved. 
+
+### Accuracy
+
+Accuracy was assessed by examining whether values fell into expected ranges, if identifiers followed appropriate formats, and ensuring that numerical information was preserved. Because the datasets were all published by CMS, they were considered to be credible sources for hospital information, patient experiences, and patient outcomes. These observations were not verified against external sources, however, so the accuracy of the data cannot be fully confirmed. 
+
+The Hospital General Information dataset contained hospital ratings falling between 1-5 which were determined to be valid. Unavailable ratings were classified as "Not Available". Facility IDs followed expected formatting.
+
+The HCAHPS Patient Survey dataset contained scores between 58-100 which was consistent with the documented 0-100 scale. The Number of Completed Surveys variable was retained because differences in survey population could alter the reliability of individual hospital scores.
+
+The Complications and Deaths dataset's accuracy was more difficult to assess. The Score values were concentrated between 1-20 with many extending up to 100 with one observation above 100. Different clinical measures use different definitions and scales. This makes it hard to automatically classify these as errors. After integration, values were compared to the cleaned source datasets, confirming that scores were preserved.
+
+### Completeness
+
+Completeness varied across the datasets, particularly for hospital rankings and clinical outcome measures. The Hospital General Information dataset contained 5,419 records. All hospital identification and description variables were complete. This includes Facility ID, Facility Name, address, city, state, ZIP code, hospital type, and hospital ownership. 2,245 overall hospital ratings were missing (41.4% of the dataset). This limited the number of hospitals available for comparison.
+
+The reduced HCAHPS Patient Survey dataset contained 52,657 records covering 4,787 hospitals and 11 patient experience measures. All identification variables were complete, but 17,666 linear mean values (33.5% of the dataset) were marked as "Not Available". Missing scores followed a pattern with 1,606 hospitals having no available scores across the measures and the remaining 3,181 hospitals having all 11 scores available. CMS footnote codes were provided explaining why information was not available.
+
+The Complications and Deaths dataset contained 95,740 records and 18 variables. Approximately 46% of Score entries were missing which limited the number of observations available for some clinical measures. Hospital identification fields were complete which did allow hospitals to be matched across datasets. 
+
+After integration, the resulting dataset contained 5,419 hospitals and 40 columns. Of these hospitals 3,181 (58.7%) had at least one available HCAHPS score, while 4,289 (79.2%) had at least one available clinical outcome score. Only 651 (12.0%) had all 31 patient experience and clinical measures available. Missing values were retained to avoid introducing inaccuracies. As a result, the number of hospitals included in each analysis depended on the availability of the measures being compared.
+
+### Timeliness
+
+The datasets contain relatively recent information, although reporting periods were not identical. The Hospital General Information datast was last modified on October 26, 2026. However, this date represents when the data was updated and not necessarily the reporting period of the hospital ratings. 
+
+The HCAHPS Patient Survey dataset covered Januray 1, 2025 to December 31, 2025, making it the most recent reporting period among the three datasets. The Complications and Deaths dataset contained multiple reporting periods with ending dates ranging from March 31, 2025 to June 30, 2025. This means that the two datasets only partially overlap. As a result, patient experience scores and clinical outcomes may reflect hospital performance during different timeframes.
+
+Although the data is relatively recent, these discrepancies could create a limitation when comparing patient experiences with clinical outcomes.
+
+### Consistency
+
+Consistency was assessed by looking at Facility IDs, variable formatting, missing-value indicators, and duplicate records. Facility ID was particularly important as the common identifier across datasets. All Facility IDs followed a consistent six-character format with some having a leading zero or "F" suffix. These needed to be preserved as text rather than being converted into numbers. The Hospital General Information dataset contained 5,419 unique IDs and no duplicates. The HCAHPS and Complications and Deaths datasets contained multiple entries for each hospital because of multiple measurements for each. No Facility ID + Measure ID duplicate combinations were identified.   
+
+Some differences in formatting were identified such as the "Compared to National" variable in the Complications and Deaths dataset having small wording variations that conveyed the same meaning. These were addressed during cleaning. Missing values were also represented differently which required standardization. 
+
+The final integrated dataset contained all of the original 5,419 unique hospitals with no missing or duplicate Facility IDs. Patient experience and clinical outcome measures were added using Facility ID. 
+
+Overall, the three datasets were suitable for the project. The primary limitations were missing values, differences in reporting periods, and the inability to independently verify the original CMS observations. These were considered when interpreting results and determining the number of hospitals for each comparison.
+
+## Data cleaning
 
 ## Findings
 Following the cleaning and integration of the three CMS datasets, we analyzed whether higher patient experience scores were associated with lower complication and mortality measures across U.S. hospitals. Of the 40 variables found in the integrated dataset, 10 were chosen for analysis and determining their importance to our research questions and the data that was available. Of the 10 variables, 3 included patient experience measures while the other 7 measured patient clinical outcomes. Using Python, descriptive statistics, Pearson correlation coefficients, scatterplots, and a correlation heatmap were produced to examine the direction and strength of the relationships between the patient experience variables and clinical outcomes.
@@ -61,6 +112,7 @@ Additional visualizations:
 - [Patient-Reported Hospital Rating vs. PSI 90](outputs/figures/rating_vs_psi90.png)
 
 ## Future Work
+
 Throughout this project, we learned about the importance of data curation and saw how each stage of the process can influence our analysis and final findings. Although all of the three included datasets were obtained from CMS, there were differences in their structures, formatting, completeness, and reporting periods that all required careful consideration during both the data cleaning and integration processes. Also, we learned about the importance of assessing data quality before carrying out any statistical analysis. The availability of certain variables in our dataset impacted which of them could be included measures in our analysis. Maintaining detailed documentation in each stage of the project helped us to ensure transparency, reproducibility, and the potential for future reuse of the created integrated dataset.
 
 One area for improvement in future work is addressing the completeness of the overall integrated dataset. Although there were 5,419 hospitals in the integrated dataset, only 3,181 had available scores for the chosen patient experience measures. The availability of clinical outcome measures also varied considerably across hospitals. Future work could investigate why certain hospitals had missing values and whether or not missing data was associated with certain characteristics, such as hospital type or ownership. Also, further examining of the footnotes provided in the original CMS datasets might provide greater insight into why certain measures were unavailable. Understanding these patterns could be helpful in determining whether excluding hospitals with missing values introduced bias into the analysis and if our findings are representative of hospitals across the United States.
