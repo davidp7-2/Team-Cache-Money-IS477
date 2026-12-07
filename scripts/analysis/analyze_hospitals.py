@@ -92,7 +92,8 @@ plt.imshow(
     vmin = -1,
     vmax = 1
 )
-plt.colorbar(label = "Pearson Correlation")
+cbar = plt.colorbar()
+cbar.set_label("Pearson Correlation", rotation=270, labelpad=15)
 plt.xticks(
     range(len(outcomes)),
     ["Pneumonia Mortality",
