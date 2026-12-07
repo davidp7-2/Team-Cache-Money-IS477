@@ -80,6 +80,42 @@ Overall, the three datasets were suitable for the project. The primary limitatio
 
 ## Data cleaning
 
+Data cleaning was performed with a combination of Python and OpenRefine. Each dataset was reviewed separately before being integrated to assess missing values, inconsistent formatting, and unnecessary information. The original datasets were preserved and cleaned versions were saved separately. This was so the cleaning process could be repeated without changing the original files. 
+
+### Hospital General Information
+
+The Hospital General Information dataset contained 5,419 records and 38 columns. It was well-structured and required few changes. The primary goal was to standardize missing values and remove information irrelevant to the research questions or integration process.
+
+The dataset was cleaned using OpenRefine. First, "Not Available" entries in the Hospital Overall Rating column were converted to null values allowing missing ratings to be recognized as unavailable instead of being treated like data. These values were then converted into numeric values, easing later analysis.
+
+Next, 29 unnecessary columns were removed leaving 9 relevant variables: Facility ID, Facility Name, Address, City/Town, State, ZIP Code, Hospital Type, Hospital Ownership, and Hospital Overall Rating. These fields provided necessary information about the hospital and reduced the size of the dataset. All 5,419 hospital records were retained including those without an Overall Rating. Facility IDs were kept as a six-character text value to preserve leading zeros, and ZIP codes were checked to ensure they contained 5 digits. 
+
+### HCAHPS Patient Survey
+
+The original HCAHPS dataset contained 512,209 records and 22 columns. The research was focused on patient experience scores rather than individual survey responses, so the data was first reduced using a Python script. The script retained only records with Measure IDs ending in "_LINEAR_SCORE" which resulted in 52,657 records covering 4,787 hospitals. Eleven relevant columns were retained. This reduced the dataset to information relevant to the research questions and made the dataset easier to store and process.
+
+The reduced dataset was then cleaned using OpenRefine. First, "Not Available" entries in the HCAHPS Linear Mean Value column were converted to null values, and available scores were converted into numeric values. This process was also applied to Number of Completed Surveys so that survey counts could be used in later analysis. The Start Date and End Date columns were converted from text into standardized ISO 8601 dates which made reporting periods easier to compare. Patient Survey Star Rating was removed because every entry was marked as "Not Applicable" and would not contribute toward the analysis. 
+
+The final cleaned dataset contained 52,657 records and 10 columns. All hospital records were preserved, including those without available patient experience scores. Missing scores were not estimated because CMS provides footnotes with an explanation for the missing score. This column was preserved.
+
+### Complications and Deaths
+
+The Complications and Deaths dataset contained 95,790 records and 18 columns. It included multiple records for each hospital because each record represents a different clinical measure. All records and columns were retained because they contained information relevant to hospital outcomes.
+
+OpenRefine was used for several formatting changes. Firstly, Facility IDs and ZIP codes were converted into text to preserve the original formatting, and leading and trailing spaces were removed. The Compared to National column contained variations of wording for with the same meaning (i.e. "Better Than the National Value" vs "Better Than the National Rate"). These descriptions were standardized for identical meanings. The Denominator, Score, Lower Estimate, and Higher Estimate columns were converted into numeric values to simplify later analysis. Entries that couldn't be converted were made null to prevent missing information being treated as actual results. Start Date and End Date were also converted to ISO 8601 dates to standardized with the HCAHPS dataset. 
+
+All 95,790 records and 18 columns were preserved. Missing Score values were not estimated or replaced in order to prevent inaccurate information.
+
+### Data Integration
+
+After cleaning, the three datasets were combined using Python and DuckDB SQL. Facility ID acted as the common identifier across the sources.
+
+Because the HCAHPS and Complications and Deaths datasets contained multiple records per hospital, they needed to be reorganized. SQL PIVOT was used to convert each of the individual patient experiences and clinical outcome measures into different columns for each hospital. This created one record per hospital. The transformed datasets were then joined to Hospital General Information using LEFT JOIN. Hospital General Information acted as the primary dataset which ensured that all 5,419 original entries remained in the final integrated dataset even if patient experience or clinical outcome scores were not available for a particular hospital.
+
+The final dataset contained 5,419 records and 40 columns with one record per hospital. Validation checks were conducted and confirmed that all 5,419 Facility IDs were unique and no duplicate hospital records were created. Missing values were preserved as null. 
+
+Overall, the cleaning and integration process reduced unnecessary information, standardized values, and created a consistent structure for analyzing patient experiences to clinical outcomes. The original CMS files were preserved separately, and cleaning and integration steps were documented through OpenRefine recipes and Python scripts to simplify future reproduction.
+
 ## Findings
 Following the cleaning and integration of the three CMS datasets, we analyzed whether higher patient experience scores were associated with lower complication and mortality measures across U.S. hospitals. Of the 40 variables found in the integrated dataset, 10 were chosen for analysis and determining their importance to our research questions and the data that was available. Of the 10 variables, 3 included patient experience measures while the other 7 measured patient clinical outcomes. Using Python, descriptive statistics, Pearson correlation coefficients, scatterplots, and a correlation heatmap were produced to examine the direction and strength of the relationships between the patient experience variables and clinical outcomes.
 
