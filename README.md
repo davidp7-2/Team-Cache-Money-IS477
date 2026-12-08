@@ -215,8 +215,7 @@ git checkout final-project
 To avoid potential conflicts with previously installed Python packages, users are encouraged to create a virtual environment.
 
 ```bash
-python -m venv . venv
-```
+python -m venv .venv```
 
 Activate the virtual environment using the appropriate command for your operating system.
 
@@ -240,7 +239,7 @@ python -m pip install -r requirements.txt
 
 All subsequent Python commands should be executed from the root of the repository. The project utilizes relative file paths, eliminating the need to manually modify scripts or directory references.
 
-### Data Acquisition and Preservation
+### 3. Data Acquisition and Preservation
 
 The three original input datasets were obtained from the Centers for Medicare & Medicaid Services (CMS).
 
