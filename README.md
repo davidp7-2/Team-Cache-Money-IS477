@@ -63,6 +63,106 @@ The project also incorporates the three cross-cutting elements of the USGS model
 
 ## Data profile
 
+We used three datasets from the CMS Provider Data Catalog. Each one covers a different part of the question. Hospital General Information tells us about each hospital, the HCAHPS Patient Survey tells us how patients rated their stay, and Complications and Deaths tells us about clinical outcomes. All three have a six-character Facility ID for each hospital, and that is how we linked them. All of the files are in the repo and none are over 50 MB, so we did not need Box.
+
+| Dataset | Raw file | Raw size | Cleaned file | One row is |
+|---|---|---|---|---|
+| Hospital General Information | [Hospital_General_Information.csv](data/raw/Hospital_General_Information.csv) | 5,419 rows, 38 columns | [Hospital-General-Information-Cleaned.csv](data/csv/Hospital-General-Information-Cleaned.csv) (9 columns) | a hospital |
+| HCAHPS Patient Survey | [HCAHPS_Patient_Survey.zip](data/raw/HCAHPS_Patient_Survey.zip) | 512,209 rows, 22 columns | [HCAHPS-Survey-Cleaned.csv](data/csv/HCAHPS-Survey-Cleaned.csv) (52,657 rows, 10 columns) | a hospital and one survey measure |
+| Complications and Deaths | [Complications_and_Deaths-Hospital.csv](data/raw/Complications_and_Deaths-Hospital.csv) | 95,740 rows, 18 columns | [Complications-Deaths-Cleaned.csv](data/csv/Complications-Deaths-Cleaned.csv) (18 columns) | a hospital and one clinical measure |
+
+Each raw file has a SHA-256 checksum file next to it in [data/raw/](data/raw/), and the scripts in [scripts/acquisitions/](scripts/acquisitions/) check them. Definitions for each variable are in the [data dictionary](docs/data_dictionary.md).
+
+### Hospital General Information
+
+Source: [CMS dataset xubh-q36u](https://data.cms.gov/provider-data/dataset/xubh-q36u)
+
+This is one CSV file (1.5 MB) with 5,419 hospitals and 38 columns. Each Facility ID shows up only once, so we used this file as the base for the integrated dataset.
+
+The columns include:
+- the hospital's name, address, city, state, ZIP code, county, and phone number
+- hospital type and ownership
+- whether it has emergency services and a birthing-friendly designation
+- the CMS overall star rating (1 to 5)
+- about 25 count columns showing how many of the hospital's measures were better, the same, or worse than the national rate
+
+Some things we noticed:
+- Most hospitals are acute care (3,107), then critical access (1,382) and psychiatric (624).
+- The most common ownership types are private non-profit (2,322) and proprietary (1,063).
+- There are 56 values in the State column because U.S. territories are included.
+- Only 3,174 hospitals (58.6%) have a star rating. The rest say "Not Available."
+- Most ratings are in the middle: 198 hospitals have 1 star, 661 have 2, 985 have 3, 946 have 4, and 384 have 5.
+- Facility IDs and ZIP codes start with zeros in some rows, so they have to be read as text.
+
+How it fits our question: this file gives us the list of hospitals and basic info about each one. We kept 9 of the 38 columns. The rest either repeated what is in the other datasets or were not needed.
+
+### HCAHPS Patient Survey
+
+Source: [CMS dataset dgck-syfz](https://data.cms.gov/provider-data/dataset/dgck-syfz)
+
+The full CSV is 173 MB, so we keep it zipped (11.5 MB). It has 512,209 rows and 22 columns, with 107 rows for each hospital. For each survey topic, CMS gives the results a few different ways:
+- the percent of patients who picked each answer ("Always," "Usually," "Sometimes/Never")
+- a 1 to 5 star rating
+- a linear mean score from 0 to 100
+
+We only needed the linear mean scores. [reduce_hcahps_data.py](scripts/preprocessing/reduce_hcahps_data.py) keeps those 52,657 rows (4,787 hospitals with 11 measures each) and 11 columns, and saves them to [HCAHPS_Patient_Survey_Reduced.csv](data/raw/HCAHPS_Patient_Survey_Reduced.csv). That file is what we loaded into OpenRefine.
+
+The 11 measures are:
+- nurse communication
+- doctor communication
+- staff responsiveness
+- communication about medicines
+- discharge information
+- restfulness of environment
+- care coordination
+- cleanliness
+- symptoms after stay
+- overall hospital rating
+- recommend the hospital
+
+Each row also has the number of completed surveys and a CMS footnote code that explains missing values.
+
+Some things we noticed:
+- Every row covers January 1 to December 31, 2025.
+- Scores go from 58 to 100. Nurse communication has the highest average (91.3) and communication about medicines has the lowest (77.2).
+- 3,181 hospitals have all 11 scores and 1,606 have none. No hospital is only partly missing. Every missing score has a footnote code explaining why.
+- Hospitals had between 25 and 11,368 completed surveys. The median is 425.
+- 164 Facility IDs end in "F" (like 01014F), so IDs have to be kept as text.
+- CMS changed the survey for 2025. Quietness was replaced by restfulness of environment, and care coordination, staff responsiveness, and symptoms after stay were added.
+
+How it fits our question: all of our patient experience variables come from this dataset. The main ones we used are nurse communication (H_COMP_1), doctor communication (H_COMP_2), and overall hospital rating (H_HSP_RATING).
+
+### Complications and Deaths
+
+Source: [CMS dataset ynj2-r877](https://data.cms.gov/provider-data/dataset/ynj2-r877)
+
+This is one CSV file (22.7 MB) with 95,740 rows and 18 columns. There are 4,787 hospitals and 20 measures, with one row for each hospital and measure.
+
+The measures are:
+- 30-day death rates for heart attack, heart failure, pneumonia, COPD, stroke, and CABG surgery, plus a hospital-wide death rate
+- complications after hip or knee replacement, and a surgical complications death rate
+- patient safety indicators (PSIs) like pressure ulcers, falls with a fracture, and sepsis after surgery, plus PSI 90, which combines several of them
+
+Each row has a Score, a Denominator (number of patients), lower and upper estimates, and a "Compared to National" column. It also repeats the hospital's name and address.
+
+Some things we noticed:
+- 44,058 Scores (46.0%) are missing. Each one has a CMS footnote code that explains why. The most common codes are 13, 1, and 5.
+- The measures use different scales. Death rates are percents, while PSIs are rates or ratios. Scores go from under 1 (PSI 06) to over 100 (ISCMR), so we looked at each measure separately.
+- "Compared to National" used two wordings for the same thing, like "Better Than the National Rate" and "Better Than the National Value." We fixed this in cleaning.
+- There are four reporting periods. They all end between March 31 and June 30, 2025, and the longest starts July 1, 2022.
+
+How it fits our question: all of our clinical outcome variables come from this dataset. We used seven of them in the analysis: 30-day pneumonia, heart failure, and COPD death rates, PSI 90, pressure ulcers (PSI 03), falls with a fracture (PSI 08), and hip/knee complications.
+
+### Integrated dataset
+
+[integrated_hospitals.py](scripts/integration/integrated_hospitals.py) creates [integrated_hospitals.csv](data/integrated/integrated_hospitals.csv). It has 5,419 rows (one per hospital) and 40 columns: 9 from Hospital General Information, 11 HCAHPS scores, and 20 Complications and Deaths scores. The survey and outcome data were turned from long format into one column per measure before joining. We used left joins on Hospital General Information, so every hospital stays in the file even if it has no survey or outcome data. Only 19 hospitals in the other two datasets are not in Hospital General Information, and none of them have survey scores, so we did not lose any patient experience data.
+
+### Legal and ethical constraints
+
+- **License:** All three datasets were made by CMS, a U.S. government agency, so they are in the public domain. We are allowed to download, change, and share them in this repo. CMS asks for credit, which we give in the References section. Our cleaned and integrated data are shared under CC0 1.0 and our code under the MIT License (see [data_license.md](docs/data_license.md) and [LICENSE](LICENSE)).
+- **Privacy:** The data is at the hospital level only. There is no information about individual patients. CMS already hides results when too few patients or surveys are involved. We left those as missing instead of filling them in.
+- **Fair comparison:** Hospital names and addresses are public. Since our results involve real hospitals, we only report associations. We did not control for things like patient mix, hospital size, or different reporting periods, so the results should not be used to rank hospitals or to say one thing causes another.
+
 ## Data quality
 
 The three datasets were obtained from the Centers for Medicare & Medicaid Services (CMS). They were evaluated across four dimensions: accuracy, completeness, timeliness, and consistency. These assessments were done both before and after data integration to assess the potential limitations and determine whether the datasets were fit for analysis. This was also done to ensure that the integrity of the original data was preserved. 

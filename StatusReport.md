@@ -177,8 +177,15 @@ Overall, we have completed the major data preparation and integration stages of 
 - Contributed to the creation of the Status Report
 
 **Eshan:**
-- Cleaned the HCAHPS Survey dataset while documenting the acquisition, data quality, data dictionary, and data cleaning along the way, to prepare the dataset for integration
-- Created python scripts for acquisition and preprocessing of the HCAHPS Survey dataset
+
+I worked on the HCAHPS Patient Survey dataset. When I started, the survey file in our repo was empty because it got wiped during a rename, and the CMS version it came from was no longer online, so it couldn't be rebuilt. I replaced it with the full CMS file for January to December 2025 and saved it as [HCAHPS_Patient_Survey.zip](data/raw/HCAHPS_Patient_Survey.zip) so it would fit on GitHub. I saved its checksum in [HCAHPS_Patient_Survey.sha256](data/raw/HCAHPS_Patient_Survey.sha256) and wrote [acquire_hcahps_data.py](scripts/acquisitions/acquire_hcahps_data.py), which checks the SHA-256 and stops if the file doesn't match.
+
+The full file has 512,209 rows, but we only needed the linear mean scores. I wrote [reduce_hcahps_data.py](scripts/preprocessing/reduce_hcahps_data.py) to pull out those 52,657 rows (4,787 hospitals, 11 measures each) into [HCAHPS_Patient_Survey_Reduced.csv](data/raw/HCAHPS_Patient_Survey_Reduced.csv).
+
+I checked the data and wrote the HCAHPS part of the [data quality assessment](docs/data_quality_assessment.md), covering accuracy, completeness, timeliness, consistency, and whether it could be joined with the other two datasets. I found that hospitals either have all 11 scores or none, and that some Facility IDs end in "F," so they have to stay as text.
+
+Then I cleaned it in OpenRefine. I changed "Not Available" to blank and made the scores and survey counts numbers, changed the dates to the same format as the Complications and Deaths data, and removed a column that said "Not Applicable" on every row. The recipe is [HCAHPS-Survey-Cleaning.json](openrefine/HCAHPS-Survey-Cleaning.json) and the cleaned file is [HCAHPS-Survey-Cleaned.csv](data/csv/HCAHPS-Survey-Cleaned.csv). I also added the HCAHPS sections to [data_cleaning.md](docs/data_cleaning.md), [data_dictionary.md](docs/data_dictionary.md), [data_acquisition.md](docs/data_acquisition.md), and [storage_organization.md](docs/storage_organization.md).
+
 **Elle:**
 - Conducted exploratory data analysis on combined data 
 - Created basic preliminary data visualizations relevant to project goals and objectives (file uploaded in scripts folder)
