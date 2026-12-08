@@ -1,18 +1,15 @@
-# Cache Money Data Science Project
+# Hospital Patient Experience and Clinical Outcomes (Team Cache Money)
 
 ## Overview
 
 This repository contains the code, datasets or data references, documentation, and analysis for our IS477 course project.
 
-## Team
+## Contributors
 
-Team Member 1: David Podczerwinski
-
-Team Member 2: John Lewis
-
-Team Member 3: Eshan Patel
-
-Team Member 4: Elle Crisostomo
+- David Podczerwinski
+- John Lewis
+- Eshan Patel
+- Elle Crisostomo
 
 ## Repository Structure
 
