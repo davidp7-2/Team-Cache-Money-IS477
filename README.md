@@ -13,21 +13,18 @@ This repository contains the code, datasets or data references, documentation, a
 
 ## Repository Structure
 
-ProjectPlan.md - Project objective, research questions, datasets, timeline, and constraints.
+- [Project Plan](ProjectPlan.md) — Original project objectives, research questions, and timeline.
+- [Status Report](StatusReport.md) — Interim project progress and contributions.
+- [data/raw/](data/raw/) — Original CMS datasets, checksums, and reduced HCAHPS data.
+- [data/csv/](data/csv/) — Cleaned datasets.
+- [data/integrated/](data/integrated/) — Final integrated hospital dataset.
+- [scripts/](scripts/) — Acquisition, profiling, integration, analysis, and workflow scripts.
+- [openrefine/](openrefine/) — JSON cleaning operation histories.
+- [docs/](docs/) — Supporting documentation, metadata, and data dictionary.
+- [outputs/](outputs/) — Analytical tables and visualizations.
+- [requirements.txt](requirements.txt) — Python dependencies.
+- [LICENSE](LICENSE) — Software license.
 
-data/raw/ - Original datasets
-
-data/processed/ - Cleaned and integrated datasets
-
-notebooks/ - Jupyter notebooks for data preparation and analysis
-
-outputs/ - Charts, tables, and analysis results
-
-## HCAHPS Patient Survey Dataset
-
-Source: https://data.cms.gov/provider-data/dataset/dgck-syfz 
-
-The original dataset was reduced to include measure ending in LINEAR_SCORE and selected columns that are relevant towards our project. This subset retains the most important columns while reducing the file size for easier storage and sharing on GitHub. The original dataset is stored locally.
 
 ## Summary
 
