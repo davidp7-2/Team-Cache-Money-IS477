@@ -189,3 +189,309 @@ The structure of the datasets also presented issues during integration. The Hosp
 A significant challenge faced in our analysis was its limitation. Patient experience and clinical outcome measures use different measurement scales, which makes it difficult for a direct comparison. Reporting periods also differed across individual CMS measures which further hindered direct comparisons. Hospitals also differ in size and ownership, patient populations and medical complexity, which may explain the differences in reporting by hospitals. Another limitation is that correlation does not establish that better patient experiences cause improved clinical ourcomes.
 
 The last challenge we faced was with our workflow automation and reproducibility. Our project used both Python and OpenRefine, creating an additional challenge for end-to-end reproducibility. OpenRefine introduces a manual transition between automated stages. We addressed this by separating the pipeline into two automated workflows, preserving OpenRefine's operation histories as JSON recipes, and documenting the required cleaning and export procedures needed to reproduce our analysis. We ensured to declare software dependencies and package versions needed for reproducibility and conducted fresh-clone testing and compared regenerated outputs with the original project outcomes.
+
+## Reproducibility
+
+### 1. System Requirements
+
+The project utilizes Python, DuckDB, and OpenRefine to perform data acquisitions, cleaning, integration, profiling, and analysis. All required Python package dependencies and their corresponding versions are specified in the [requirements.txt](requirements.txt) file located in the root directory of the repository.
+
+The following software and packages are required to reproduce our analysis:
+
+| Software/Package | Version |
+| -----------------| --------|
+| [OpenRefine](https://openrefine.org/) | 3.10.0 |
+| [pandas](https://pandas.pydata.org/) | 2.2.3 |
+| [matplotlib](https://matplotlib.org/) | 3.10.0 |
+| [scipy](https://scipy.org/) | 1.16.3 |
+| [DuckDB](https://duckdb.org/) | 1.3.2 |
+
+[Git](https://git-scm.com/downloads) and [Python](https://www.python.org/downloads/) must also be installed. An internet connection is required for cloning the repository, installing the software dependencies, and acquiring the input datasets.
+
+### 2. Repository Setup
+
+To reproduce the analysis, users must first clone the [project repository](https://github.com/davidp7-2/Team-Cache-Money-IS477) and check out the `final-project` release to ensure the correct version of the project is being reproduced.
+
+```bash
+git clone https://github.com/davidp7-2/Team-Cache-Money-IS477.git
+cd Team-Cache-Money-IS477
+git checkout final-project
+```
+
+To avoid potential conflicts with previously installed Python packages, users are encouraged to create a virtual environment.
+
+```bash
+python -m venv . venv
+```
+
+Activate the virtual environment using the appropriate command for your operating system.
+
+**Windows (Command Prompt):**
+
+```cmd
+.venv\Scripts\activate
+```
+
+**macOS/Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+Install all required Python dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+All subsequent Python commands should be executed from the root of the repository. The project utilizes relative file paths, eliminating the need to manually modify scripts or directory references.
+
+### Data Acquisition and Preservation
+
+The three original input datasets were obtained from the Centers for Medicare & Medicaid Services (CMS).
+
+- [Hospital General Information](https://data.cms.gov/provider-data/dataset/xubh-q36u)
+- [HCAHPS Patient Survey](https://data.cms.gov/provider-data/dataset/dgck-syfz)
+- [Complications and Deaths](https://data.cms.gov/provider-data/dataset/ynj2-r877)
+
+All three original input datasets are preserved within the GitHub repository in the [data/raw/](data/raw/) directory. The original HCAHPS dataset is stored in a compressed ZIP format to comply with the assignment's 50 MB file-size threshold. Therefore, external Box storage and additional access permission are not required.
+
+The data acquisition script references a [fixed GitHub commit](https://github.com/davidp7-2/Team-Cache-Money-IS477/tree/ef5801585b8f106445c7cd9fbf8560a29a7ef623) containing the preserved versions of the datasets used in our analysis.
+
+Referencing a fixed commit ensures that subsequent updates to the CMS datasets do not alter the input data being used to reproduce our results.
+
+SHA-256 checksums are used to verify the integrity of the acquired datasets before further processing. The original HCAHPS dataset is subsequently reduced through a Python script to retain the measures relevant to our research question. This reduction is automated and does not require manual modifications.
+
+
+### 4. Execute Workflow 1: Data Acquisition and Pre-Integration Profiling
+
+The first automated workflow performs data acquisition, integrity verification, and data preparation, and pre-integration profiling.
+
+To execute the first workflow, run the following command from the root directory of the repository:
+
+```bash
+python scripts/run_workflow_1.py
+```
+
+The first workflow coordinates the individual Python scripts responsible for retrieving the original datasets, verifying their SHA-256 checksums, reducing the HCAHPS dataset, and profiling the input data.
+
+The workflow scripts are available in the [scripts/](scripts/) directory.
+
+Upon successful execution, the datasets will be prepared for the OpenRefine cleaning stage.
+
+The following dataset dimensions are expected before cleaning:
+
+| Dataset | Rows | Columns |
+| ------- | ---: | ------: |
+| Hospital General Information | 5,419 | 38 |
+| Reduced HCAHPS Patient Survey | 52,657 | 11 |
+| Complications and Deaths | 95,740 | 18 |
+
+All three original input files should successfully pass the SHA-256 integrity verification before proceeding to the next stage.
+
+### 5. Reproduce Data Cleaning in OpenRefine
+
+Following the successful execution of Workflow 1, the three datasets must be cleaned using [OpenRefine](https://openrefine.org/).
+
+Since OpenRefine requires manual interaction, the project includes JSON operation histories that preserve the cleaning transformations applied to each dataset. The recipes are available in the [openrefine/](openrefine/) directory.
+
+#### Input Datasets
+
+| Dataset | Input File |
+| ------- | ---------- |
+| Hospital General Information | [Hospital_General_Information.csv](data/raw/Hospital_General_Information.csv) |
+| HCAHPS Patient Survey | [HCAHPS_Patient_Survey_Reduced.csv](data/raw/HCAHPS_Patient_Survey_Reduced.csv) |
+| Complications and Deaths | [Complications_and_Deaths-Hospital.csv](data/raw/Complications_and_Deaths-Hospital.csv) |
+
+#### OpenRefine Cleaning Recipes
+
+| Dataset | JSON Cleaning Recipe |
+| ------- | -------------------- |
+| Hospital General Information | [hospital_general_cleaning.json](openrefine/hospital_general_cleaning.json) |
+| HCAHPS Patient Survey | [HCAHPS-Survey-Cleaning.json](openrefine/HCAHPS-Survey-Cleaning.json) |
+| Complications and Deaths | [Complications-Deaths-Cleaning.json](openrefine/Complications-Deaths-Cleaning.json) |
+
+#### OpenRefine Cleaning Instructions
+
+The following procedure must be completed separately for each of the three datasets.
+
+1. Launch OpenRefine
+2. Select **Create Project**.
+3. Select **This Computer** and upload the corresponding input CSV file.
+4. Select **Next** to preview the dataset.
+5. Ensure the file is parsed as a comma-separated CSV and the first row is interpreted as column headers.
+6. Disable **Parse cell text into numbers, dates, ...** to prevent automatic conversion of identifiers and preserve leading zeros in Facility IDs.
+7. Select **Create Project**.
+8. Navigate to the **Undo / Redo** tab.
+9. Select **Apply**.
+10. Open the corresponding JSON cleaning recipe using a text editor.
+11. Copy and paste the entire contents of the JSON recipe into the operation application window.
+12. Select **Perform Operations** to reproduce the cleaning transformations.
+13. Select **Export** in the upper-right corner of OpenRefine.
+14. Select **Comma-separated value (CSV)**.
+15. Rename the exported dataset according to the filenames specified below and save it in the `data/csv/` directory, replacing the existing cleaned dataset.
+16. Repeat this procedure for the remaining two datasets.
+
+No additional manual cleaning transformations are required. The saved JSON operation histories document the cleaning operations performed during the original analysis.
+
+#### Expected Cleaned Datasets
+
+The following cleaned datasets must be saved in the [data/csv/](data/csv/) directory.
+
+| Output Filename | Rows | Columns |
+|-----------------|-----:|--------:|
+| `Hospital-General-Information-Cleaned.csv` | 5,419 | 9 |
+| `HCAHPS-Survey-Cleaned.csv` | 52,657 | 10 |
+| `Complications-Deaths-Cleaned.csv` | 95,740 | 18 |
+
+Before executing Workflow 2, the cleaned datasets should be located in the following directory structure:
+
+```text
+data/
+└── csv/
+    ├── Hospital-General-Information-Cleaned.csv
+    ├── HCAHPS-Survey-Cleaned.csv
+    └── Complications-Deaths-Cleaned.csv
+```
+
+The cleaned datasets are also included in the repository for transparency and comparison with independently reproduced cleaning results.
+
+### 6. Execute Workflow 2: Integration and Analysis
+
+Following the completion of the OpenRefine cleaning process, users can execute the second automated workflow by running the following command from the root directory of the repository:
+
+```bash
+python scripts/run_workflow_2.py
+```
+
+The second workflow coordinates the individual Python scripts responsible for data integration, post-integration profiling, analysis, and visualization.
+
+| Script | Purpose |
+|--------|---------|
+| [integrated_hospitals.py](scripts/integrated_hospitals.py) | Transforms and integrates the three cleaned datasets using Facility ID. |
+| [profile_integrated_data.py](scripts/profile_integrated_data.py) | Evaluates the structure, completeness, and quality of the integrated dataset. |
+| [analyze_hospitals.py](scripts/analyze_hospitals.py) | Performs statistical analysis and generates analytical tables and visualizations. |
+
+DuckDB is used to transform the HCAHPS and Complications and Deaths datasets from long to wide format before integrating them with the Hospital General Information dataset through left joins using Facility ID.
+
+The integrated dataset is saved as [integrated_hospitals.csv](data/integrated/integrated_hospitals.csv).
+
+The analytical tables and visualizations are automatically generated and saved within the [outputs/](outputs/) directory.
+
+No additional manual intervention or modification of the Python scripts is required during this stage.
+
+### 7. Verify the Reproduced Results
+
+Following the successful execution of both automated workflows and the OpenRefine cleaning procedure, users should verify that the integrated dataset and analytical outputs are consistent with the results included in the repository.
+
+#### Integrated Dataset Validation
+
+The following results are expected for the integrated hospital dataset:
+
+| Validation Metric | Expected Result |
+|-------------------|----------------:|
+| Total hospital records | 5,419 |
+| Total columns | 40 |
+| Unique Facility IDs | 5,419 |
+| Duplicate Facility IDs | 0 |
+| Missing Facility IDs | 0 |
+| Hospitals with at least one HCAHPS score | 3,181 |
+| Hospitals with at least one clinical outcome score | 4,289 |
+| Hospitals with both types of scores | 3,149 |
+| Hospitals with complete observations across all 31 measures | 651 |
+
+These validation metrics provide evidence that the integration process preserved the original hospital population and successfully linked the complementary datasets without introducing duplicate hospital records.
+
+#### Analytical Output Verification
+
+Successful execution of Workflow 2 should regenerate the following integrated dataset, visualizations, and analytical tables:
+
+```text
+data/
+└── integrated/
+    └─ integrated_hospitals.csv
+
+outputs/
+├── figures/
+│   ├── correlation_heatmap.png
+│   ├── nurse_vs_pneumonia.png
+│   ├── nurse_vs_heart_failure.png
+│   └── rating_vs_psi90.png
+└── tables/
+    ├── descriptive_statistics.csv
+    ├── variable_availability.csv
+    ├── psi90_sensitivity.csv
+    └── correlation_results.csv
+```
+
+
+#### Analytical Visualizations
+
+| Visualization | Output File |
+|---------------|-------------|
+| Correlation heatmap | [correlation_heatmap.png](outputs/figures/correlation_heatmap.png) |
+| Nurse communication and pneumonia mortality | [nurse_vs_pneumonia.png](outputs/figures/nurse_vs_pneumonia.png) |
+| Nurse communication and heart failure mortality | [nurse_vs_heart_failure.png (outputs/figures/nurse_vs_heart_failure.png) |
+| Patient rating and PSI 90 | [rating_vs_psi90.png](outputs/figures/rating_vs_psi90.png) |
+
+#### Analytical Tables
+
+| Table | Output File |
+|-------|-------------|
+| Descriptive statistics | [descriptive_statistics.csv](outputs/tables/descriptive_statistics.csv) |
+| Variable availability | [variable_availability.csv](outputs/tables/variable_availability.csv) |
+| PSI 90 sensitivity analysis | [psi90_sensitivity.csv](outputs/tables/psi90_sensitivity.csv) |
+| Correlation results | [correlation_results.csv](outputs/tables/correlation_results.csv) |
+
+The original analytical outputs are included in the GitHub repository, allowing users to compare their independently regenerated results with the results presented in our report.
+
+### 8. Reproducibility Testing
+
+To evaluate the reproducibility of our project, we conducted testing using a freshly cloned copy of the GitHub repository in [Google Colab](https://colab.research.google.com/). This environment was used to simulate an independent user executing the project outside of our original development environment.
+
+We verified the integrity of the original input datasets using SHA-256 checksums, confirmed the reproducibility of the HCAHPS data reduction process, checked the dimensions of the cleaned datasets, and compared regenerated analytical outputs with the original repository artifacts.
+
+The following results were obtained during reproducibility testing:
+
+| Validation Test | Result |
+|-----------------|--------|
+| SHA-256 verification of all three original input files | PASS |
+| Reduced HCAHPS dataset dimensions | PASS |
+| Reduced HCAHPS dataset content comparison | PASS |
+| Dimensions of all three cleaned datasets | PASS |
+| Integrated dataset regeneration | PASS |
+| Regeneration of descriptive statistics | PASS |
+| Regeneration of variable availability results | PASS |
+| Regeneration of PSI 90 sensitivity analysis | PASS |
+| Regeneration of correlation results | PASS |
+| Regeneration of all four visualizations | PASS |
+| Facility ID uniqueness and completeness | PASS |
+
+The integrated dataset and all eight analytical outputs successfully passed the output regeneration checks. These results provide evidence that the automated components of the workflow can reproduce the original project results outside of the initial development environment.
+
+The manual OpenRefine cleaning process is documented separately through the saved JSON operation histories and cleaning instructions.
+
+### 9. Supporting Documentation, Metadata, and Licensing
+
+To promote reproducibility, transparency, and reuse, the GitHub repository includes the necessary input datasets, Python scripts, automated workflows, cleaning recipes, intermediate datasets, and final analytical outputs.
+
+| Repository Artifact | Purpose |
+|---------------------|---------|
+| [README.md](README.md) | Project documentation and reproduction instructions. |
+| [requirements.txt](requirements.txt) | Python dependencies and package versions. |
+| [Raw Input Data](data/raw/) | Preserved versions of the original input datasets. |
+| [Python Scripts](scripts/) | Data acquisition, processing, integration, profiling, and analysis. |
+| [OpenRefine Recipes](openrefine/) | Reproducible data cleaning operations. |
+| [Cleaned Datasets](data/csv/) | Cleaned datasets used during integration. |
+| [Integrated Dataset](data/integrated/) | Final hospital-level integrated dataset. |
+| [Analytical Outputs](outputs/) | Final analytical tables and visualizations. |
+| [LICENSE](LICENSE) | MIT License for project software. |
+| [data_license.md](data_license.md) | Data licensing and redistribution documentation. |
+
+A data dictionary is included in the repository to describe the variables contained in the integrated dataset and support the interpretation of our analytical results.
+
+Machine-readable descriptive metadata is provided in JSON-LD format using the [Schema.org Dataset](https://schema.org/Dataset) standard. The metadata was validated using the [Schema.org Validator](https://validator.schema.org/), producing zero errors and zero warnings.
+
+The software developed as part of this project is distributed under the [MIT License](https://opensource.org/license/mit), while data licensing information is documented separately in `data_license.md` under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). References to the original CMS datasets and software tools are also provided to ensure appropriate attribution.
+
+Together, these artifacts support the reproducibility, transparency, accessibility, and reuse of our project.
