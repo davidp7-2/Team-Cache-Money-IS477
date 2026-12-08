@@ -108,7 +108,7 @@ The final cleaned dataset contained 52,657 records and 10 columns. All hospital 
 
 ### Complications and Deaths
 
-The Complications and Deaths dataset contained 95,790 records and 18 columns. It included multiple records for each hospital because each record represents a different clinical measure. All records and columns were retained because they contained information relevant to hospital outcomes.
+The Complications and Deaths dataset contained 95,740 records and 18 columns. It included multiple records for each hospital because each record represents a different clinical measure. All records and columns were retained because they contained information relevant to hospital outcomes.
 
 OpenRefine was used for several formatting changes. Firstly, Facility IDs and ZIP codes were converted into text to preserve the original formatting, and leading and trailing spaces were removed. The Compared to National column contained variations of wording for with the same meaning (i.e. "Better Than the National Value" vs "Better Than the National Rate"). These descriptions were standardized for identical meanings. The Denominator, Score, Lower Estimate, and Higher Estimate columns were converted into numeric values to simplify later analysis. Entries that couldn't be converted were made null to prevent missing information being treated as actual results. Start Date and End Date were also converted to ISO 8601 dates to standardized with the HCAHPS dataset. 
 
