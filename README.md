@@ -210,7 +210,7 @@ The following software and packages are required to reproduce our analysis:
 
 ### 2. Repository Setup
 
-To reproduce the analysis, users must first clone the [project repository](https://github.com/davidp7-2/Team-Cache-Money-IS477) and check out the `final-project` release to ensure the correct version of the project is being reproduced.
+To reproduce the analysis, users must first clone the [project repository](https://github.com/davidp7-2/Team-Cache-Money-IS477.git) and check out the `final-project` release to ensure the correct version of the project is being reproduced.
 
 ```bash
 git clone https://github.com/davidp7-2/Team-Cache-Money-IS477.git
