@@ -42,6 +42,25 @@ The team conducted a sensitivity analysis to see whether the highest PSI 90 valu
 
 Overall, the results didn't provide strong support that hospitals with higher patient experience scores consistently provided better clinical outcomes. While some relationships were statistically significant, the overall strength was limited. The analysis also looked at associations, not cause and effect. Missing data and differences in reporting periods acted as limitations. Ultimately, these findings suggest that patient experience scores alone may not be reliable indicators of a hospital's clinical outcomes.
 
+## Data Lifecycle
+
+Our project follows the [USGS Science Data Lifecycle Model](https://www.usgs.gov/data-management/data-lifecycle), which consists of six primary stages: Plan, Acquire, Process, Analyze, Preserve, and Publish/Share.
+
+| Lifecycle Stage | Application to Our Project |
+|-----------------|----------------------------|
+| Plan | Established our research questions, selected complementary datasets, assigned team responsibilities, and developed a timeline in our [Project Plan](ProjectPlan.md). |
+| Acquire | Obtained three datasets from CMS, preserved their original versions, and implemented SHA-256 integrity verification, as described in our [Data Acquisition Documentation](docs/data_acquisition.md). |
+| Process | Conducted pre-integration profiling, cleaned the datasets using OpenRefine, and integrated them using DuckDB. These procedures are documented in our [Data Cleaning Documentation](docs/data_cleaning.md) and [Data Integration Documentation](docs/data_integration.md). |
+| Analyze | Calculated descriptive statistics, Pearson correlations, and sensitivity analysis results using our [Analysis Script](scripts/analysis/analyze_hospitals.py). |
+| Preserve | Retained the [original datasets](data/raw/), [cleaned datasets](data/csv/), [cleaning recipes](openrefine/), and [integrated dataset](data/integrated/integrated_hospitals.csv) to support future reproducibility. |
+| Publish/Share | Made our datasets, software, documentation, and [analytical outputs](outputs/) publicly accessible through GitHub, with the completed project to be published as a final-project release. |
+
+The project also incorporates the three cross-cutting elements of the USGS model:
+
+- **Describe (Metadata and Documentation):** Created a [data dictionary](docs/data_dictionary.md), machine-readable [Schema.org metadata](docs/metadata.json), and supporting documentation to improve the understandability and reuse of our data.
+- **Manage Quality:** Conducted [pre-integration and post-integration quality assessments](docs/data_quality_assessment.md) and implemented integrity verification and validation checks throughout the workflow.
+- **Backup & Secure:** Used Git version control, preserved original dataset versions, and maintained separate raw, cleaned, and integrated datasets to reduce the risk of data loss or unintended modification.
+
 ## Data profile
 
 ## Data quality
