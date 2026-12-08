@@ -67,6 +67,8 @@ The project also incorporates the three cross-cutting elements of the USGS model
 
 The three datasets were obtained from the Centers for Medicare & Medicaid Services (CMS). They were evaluated across four dimensions: accuracy, completeness, timeliness, and consistency. These assessments were done both before and after data integration to assess the potential limitations and determine whether the datasets were fit for analysis. This was also done to ensure that the integrity of the original data was preserved. 
 
+The complete quality assessment is documented in our [Data Quality Assessment](docs/data_quality_assessment.md). Pre-integration profiling was performed using [profile_raw_data.py](scripts/preprocessing/profile_raw_data.py), while post-integration profiling was performed using [profile_integrated_data.py](scripts/integration/profile_integrated_data.py).
+
 ### Accuracy
 
 Accuracy was assessed by examining whether values fell into expected ranges, if identifiers followed appropriate formats, and ensuring that numerical information was preserved. Because the datasets were all published by CMS, they were considered to be credible sources for hospital information, patient experiences, and patient outcomes. These observations were not verified against external sources, however, so the accuracy of the data cannot be fully confirmed. 
@@ -109,6 +111,8 @@ Overall, the three datasets were suitable for the project. The primary limitatio
 
 Data cleaning was performed with a combination of Python and OpenRefine. Each dataset was reviewed separately before being integrated to assess missing values, inconsistent formatting, and unnecessary information. The original datasets were preserved and cleaned versions were saved separately. This was so the cleaning process could be repeated without changing the original files. 
 
+The complete cleaning procedures and their justifications are documented in our [Data Cleaning Documentation](docs/data_cleaning.md). The operation histories for all three datasets are preserved as JSON recipes in the [openrefine/](openrefine/) directory.
+
 ### Hospital General Information
 
 The Hospital General Information dataset contained 5,419 records and 38 columns. It was well-structured and required few changes. The primary goal was to standardize missing values and remove information irrelevant to the research questions or integration process.
@@ -116,6 +120,8 @@ The Hospital General Information dataset contained 5,419 records and 38 columns.
 The dataset was cleaned using OpenRefine. First, "Not Available" entries in the Hospital Overall Rating column were converted to null values allowing missing ratings to be recognized as unavailable instead of being treated like data. These values were then converted into numeric values, easing later analysis.
 
 Next, 29 unnecessary columns were removed leaving 9 relevant variables: Facility ID, Facility Name, Address, City/Town, State, ZIP Code, Hospital Type, Hospital Ownership, and Hospital Overall Rating. These fields provided necessary information about the hospital and reduced the size of the dataset. All 5,419 hospital records were retained including those without an Overall Rating. Facility IDs were kept as a six-character text value to preserve leading zeros, and ZIP codes were checked to ensure they contained 5 digits. 
+
+The cleaning operations can be reproduced by applying the [Hospital General Information OpenRefine Recipe](openrefine/hospital_general_cleaning.json) to the [original dataset](data/raw/Hospital_General_Information.csv). The resulting [cleaned dataset](data/csv/Hospital-General-Information-Cleaned.csv) contains 5,419 records and 9 columns.
 
 ### HCAHPS Patient Survey
 
@@ -125,6 +131,8 @@ The reduced dataset was then cleaned using OpenRefine. First, "Not Available" en
 
 The final cleaned dataset contained 52,657 records and 10 columns. All hospital records were preserved, including those without available patient experience scores. Missing scores were not estimated because CMS provides footnotes with an explanation for the missing score. This column was preserved.
 
+The cleaning operations can be reproduced by applying the [HCAHPS OpenRefine Recipe](openrefine/HCAHPS-Survey-Cleaning.json) to the [reduced HCAHPS dataset](data/raw/HCAHPS_Patient_Survey_Reduced.csv). The resulting [cleaned dataset](data/csv/HCAHPS-Survey-Cleaned.csv) contains 52,657 records and 10 columns.
+
 ### Complications and Deaths
 
 The Complications and Deaths dataset contained 95,740 records and 18 columns. It included multiple records for each hospital because each record represents a different clinical measure. All records and columns were retained because they contained information relevant to hospital outcomes.
@@ -133,11 +141,16 @@ OpenRefine was used for several formatting changes. Firstly, Facility IDs and ZI
 
 All 95,790 records and 18 columns were preserved. Missing Score values were not estimated or replaced in order to prevent inaccurate information.
 
+The cleaning operations can be reproduced by applying the [Complications and Deaths OpenRefine Recipe](openrefine/Complications-Deaths-Cleaning.json) to the [original dataset](data/raw/Complications_and_Deaths-Hospital.csv). The resulting [cleaned dataset](data/csv/Complications-Deaths-Cleaned.csv) contains 95,740 records and 18 columns.
+
 ### Data Integration
 
-After cleaning, the three datasets were combined using Python and DuckDB SQL. Facility ID acted as the common identifier across the sources.
+After cleaning, the three datasets were combined using Python and DuckDB SQL through the [Data Integration Script](scripts/integration/integrated_hospitals.py). Facility ID acted as the common identifier across the sources. The complete integration strategy, transformations, and validation procedures are documented in our [Data Integration Documentation](docs/data_integration.md).
 
+B. Integrated dataset validation
 Because the HCAHPS and Complications and Deaths datasets contained multiple records per hospital, they needed to be reorganized. SQL PIVOT was used to convert each of the individual patient experiences and clinical outcome measures into different columns for each hospital. This created one record per hospital. The transformed datasets were then joined to Hospital General Information using LEFT JOIN. Hospital General Information acted as the primary dataset which ensured that all 5,419 original entries remained in the final integrated dataset even if patient experience or clinical outcome scores were not available for a particular hospital.
+
+The final [integrated hospital dataset](data/integrated/integrated_hospitals.csv) was evaluated using the [post-integration profiling script](scripts/integration/profile_integrated_data.py). Definitions and data types for the integrated variables are available in our [Data Dictionary](docs/data_dictionary.md).
 
 The final dataset contained 5,419 records and 40 columns with one record per hospital. Validation checks were conducted and confirmed that all 5,419 Facility IDs were unique and no duplicate hospital records were created. Missing values were preserved as null. 
 
@@ -193,15 +206,15 @@ Lastly, future work could focus on maintaining and updating the integrated datas
 
 ## Challenges
 
-The first challenge we encountered throughout the project came from the data acquisition and preservation process. The CMS datasets are periodically updated, which means that each new version could produce different analytical results. This meant we needed to preserve the specific versions of the datasets used in our research, which are stored in the `data/raw` folder and are referenced in a fixed repository commit for acquisition. We implemented SHA-256 checksums to verify the data integrity before continuing with data cleaning, integration, and analysis. The HCAHPS dataset also required reducing the original dataset to the relevant measures to comply with GitHub's 50 MB threshold. However, we ensured relevant measures were retained and the dataset was reproducible.
+The first challenge we encountered throughout the project came from the data acquisition and preservation process. The CMS datasets are periodically updated, which means that each new version could produce different analytical results. This meant we needed to preserve the specific versions of the datasets used in our research, which are stored in the [data/raw/](data/raw/) folder and are referenced through a [fixed repository commit](https://github.com/davidp7-2/Team-Cache-Money-IS477/tree/ef5801585b8f106445c7cd9fbf8560a29a7ef623) for acquisition. We implemented SHA-256 checksums through our [data acquisition workflow](scripts/run_workflow_1.py) to verify data integrity before continuing with data cleaning, integration, and analysis. The HCAHPS dataset also required reducing the original dataset to the relevant measures to comply with GitHub's 50 MB threshold. However, we ensured relevant measures were retained and that the [dataset reduction process](scripts/preprocessing/reduce_hcahps_data.py) was reproducible.
 
-Another obstacle faced in our analysis was missing data within selected hospital measures. Many hospitals did not have scored available for every measure. The missing values encountered could have arisen from many factors such as insufficient reporting, hospital eligibility, or simply unavailable observations. If we were to replace the missing values with 0 it would incorrectly imply that a hospital received a score of zero. If we removed missing data, it would substantially reduce our sample, which could introduce selection biases. We decided to preserve the missing observations and evaluated the data on availability when conducting individual comparisons. Although our integrated dataset contained 5,419 hospitals, only 651 had complete observations across all 31 measures.
+Another obstacle faced in our analysis was missing data within selected hospital measures. Many hospitals did not have scored available for every measure. The missing values encountered could have arisen from many factors such as insufficient reporting, hospital eligibility, or simply unavailable observations. If we were to replace the missing values with 0 it would incorrectly imply that a hospital received a score of zero. If we removed missing data, it would substantially reduce our sample, which could introduce selection biases. We decided to preserve the missing observations and evaluated the data on availability when conducting individual comparisons. Although our [integrated dataset](data/integrated/integrated_hospitals.csv) contained 5,419 hospitals, only 651 had complete observations across all 31 measures, as documented in our [Data Quality Assessment](docs/data_quality_assessment.md).
 
-The structure of the datasets also presented issues during integration. The Hospital General Information dataset contained one record per hospital, while the HCAHPS and Complications and Deaths datasets contained multiple records per hospital, each representing different measures. Directly joining datasets would produce duplicate hospitals, which would potentially distort our analysis, and create an unorganized dataset. DuckDB allowed us to transform the datasets from a long to wide format to maintain one hospital per all 31 key measures used in our analysis. Left joins preserved the original hospital population, and we verified the final integrated dataset contained no duplicate facility IDs.
+The structure of the datasets also presented issues during integration. The Hospital General Information dataset contained one record per hospital, while the HCAHPS and Complications and Deaths datasets contained multiple records per hospital, each representing different measures. Directly joining datasets would produce duplicate hospitals, which would potentially distort our analysis, and create an unorganized dataset. DuckDB allowed us to transform the datasets from long to wide format through our [integration script](scripts/integration/integrated_hospitals.py), maintaining one record per hospital with separate columns for each of the 31 measures used in our analysis. Left joins preserved the original hospital population, and we verified the final integrated dataset contained no duplicate facility IDs.
 
 A significant challenge faced in our analysis was its limitation. Patient experience and clinical outcome measures use different measurement scales, which makes it difficult for a direct comparison. Reporting periods also differed across individual CMS measures which further hindered direct comparisons. Hospitals also differ in size and ownership, patient populations and medical complexity, which may explain the differences in reporting by hospitals. Another limitation is that correlation does not establish that better patient experiences cause improved clinical ourcomes.
 
-The last challenge we faced was with our workflow automation and reproducibility. Our project used both Python and OpenRefine, creating an additional challenge for end-to-end reproducibility. OpenRefine introduces a manual transition between automated stages. We addressed this by separating the pipeline into two automated workflows, preserving OpenRefine's operation histories as JSON recipes, and documenting the required cleaning and export procedures needed to reproduce our analysis. We ensured to declare software dependencies and package versions needed for reproducibility and conducted fresh-clone testing and compared regenerated outputs with the original project outcomes.
+The last challenge we faced was with our workflow automation and reproducibility. Our project used both Python and OpenRefine, creating an additional challenge for end-to-end reproducibility. OpenRefine introduces a manual transition between automated stages. We addressed this by separating the pipeline into [two automated workflows](scripts/), preserving OpenRefine's [operation histories as JSON recipes](openrefine/), and documenting the required cleaning and export procedures needed to reproduce our analysis. We ensured to declare software dependencies and package versions needed for reproducibility and conducted fresh-clone testing and compared regenerated outputs with the original project outcomes.
 
 ## Reproducibility
 
@@ -268,12 +281,13 @@ The three original input datasets were obtained from the Centers for Medicare & 
 
 All three original input datasets are preserved within the GitHub repository in the [data/raw/](data/raw/) directory. The original HCAHPS dataset is stored in a compressed ZIP format to comply with the assignment's 50 MB file-size threshold. Therefore, external Box storage and additional access permission are not required.
 
-The data acquisition script references a [fixed GitHub commit](https://github.com/davidp7-2/Team-Cache-Money-IS477/tree/ef5801585b8f106445c7cd9fbf8560a29a7ef623) containing the preserved versions of the datasets used in our analysis.
+The [data acquisition script](scripts/acquisitions/download_raw_data.py) references a [fixed GitHub commit](https://github.com/davidp7-2/Team-Cache-Money-IS477/tree/ef5801585b8f106445c7cd9fbf8560a29a7ef623) containing the preserved versions of the datasets used in our analysis.
 
 Referencing a fixed commit ensures that subsequent updates to the CMS datasets do not alter the input data being used to reproduce our results.
 
 SHA-256 checksums are used to verify the integrity of the acquired datasets before further processing. The original HCAHPS dataset is subsequently reduced through a Python script to retain the measures relevant to our research question. This reduction is automated and does not require manual modifications.
 
+Additional details regarding data sources, acquisition procedures, and integrity verification are available in our [Data Acquisition Documentation](docs/data_acquisition.md).
 
 ### 4. Execute Workflow 1: Data Acquisition and Pre-Integration Profiling
 
@@ -287,17 +301,26 @@ python scripts/run_workflow_1.py
 
 The first workflow coordinates the individual Python scripts responsible for retrieving the original datasets, verifying their SHA-256 checksums, reducing the HCAHPS dataset, and profiling the input data.
 
-The workflow scripts are available in the [scripts/](scripts/) directory.
+The first automated workflow is orchestrated by [run_workflow_1.py](scripts/run_workflow_1.py), which executes the following scripts in sequence:
+
+| Script | Purpose |
+|--------|---------|
+| [download_raw_data.py](scripts/acquisitions/download_raw_data.py) | Retrieves missing original datasets from a preserved GitHub commit and verifies their integrity. |
+| [acquire_hospital_data.py](scripts/acquisitions/acquire_hospital_data.py) | Verifies the Hospital General Information dataset. |
+| [acquire_hcahps_data.py](scripts/acquisitions/acquire_hcahps_data.py) | Verifies the original HCAHPS ZIP archive. |
+| [acquire_complications_data.py](scripts/acquisitions/acquire_complications_data.py) | Verifies the Complications and Deaths dataset. |
+| [reduce_hcahps_data.py](scripts/preprocessing/reduce_hcahps_data.py) | Reduces the HCAHPS dataset to relevant measures and variables. |
+| [profile_raw_data.py](scripts/preprocessing/profile_raw_data.py) | Performs pre-integration data profiling. |
 
 Upon successful execution, the datasets will be prepared for the OpenRefine cleaning stage.
 
 The following dataset dimensions are expected before cleaning:
 
-| Dataset | Rows | Columns |
-| ------- | ---: | ------: |
-| Hospital General Information | 5,419 | 38 |
-| Reduced HCAHPS Patient Survey | 52,657 | 11 |
-| Complications and Deaths | 95,740 | 18 |
+| Output Filename | Rows | Columns |
+|-----------------|-----:|--------:|
+| [Hospital-General-Information-Cleaned.csv](data/csv/Hospital-General-Information-Cleaned.csv) | 5,419 | 9 |
+| [HCAHPS-Survey-Cleaned.csv](data/csv/HCAHPS-Survey-Cleaned.csv) | 52,657 | 10 |
+| [Complications-Deaths-Cleaned.csv](data/csv/Complications-Deaths-Cleaned.csv) | 95,740 | 18 |
 
 All three original input files should successfully pass the SHA-256 integrity verification before proceeding to the next stage.
 
@@ -306,14 +329,6 @@ All three original input files should successfully pass the SHA-256 integrity ve
 Following the successful execution of Workflow 1, the three datasets must be cleaned using [OpenRefine](https://openrefine.org/).
 
 Since OpenRefine requires manual interaction, the project includes JSON operation histories that preserve the cleaning transformations applied to each dataset. The recipes are available in the [openrefine/](openrefine/) directory.
-
-#### Input Datasets
-
-| Dataset | Input File |
-| ------- | ---------- |
-| Hospital General Information | [Hospital_General_Information.csv](data/raw/Hospital_General_Information.csv) |
-| HCAHPS Patient Survey | [HCAHPS_Patient_Survey_Reduced.csv](data/raw/HCAHPS_Patient_Survey_Reduced.csv) |
-| Complications and Deaths | [Complications_and_Deaths-Hospital.csv](data/raw/Complications_and_Deaths-Hospital.csv) |
 
 #### OpenRefine Cleaning Recipes
 
@@ -352,9 +367,9 @@ The following cleaned datasets must be saved in the [data/csv/](data/csv/) direc
 
 | Output Filename | Rows | Columns |
 |-----------------|-----:|--------:|
-| `Hospital-General-Information-Cleaned.csv` | 5,419 | 9 |
-| `HCAHPS-Survey-Cleaned.csv` | 52,657 | 10 |
-| `Complications-Deaths-Cleaned.csv` | 95,740 | 18 |
+| [Hospital-General-Information-Cleaned.csv](data/csv/Hospital-General-Information-Cleaned.csv) | 5,419 | 9 |
+| [HCAHPS-Survey-Cleaned.csv](data/csv/HCAHPS-Survey-Cleaned.csv) | 52,657 | 10 |
+| [Complications-Deaths-Cleaned.csv](data/csv/Complications-Deaths-Cleaned.csv) | 95,740 | 18 |
 
 Before executing Workflow 2, the cleaned datasets should be located in the following directory structure:
 
@@ -376,13 +391,13 @@ Following the completion of the OpenRefine cleaning process, users can execute t
 python scripts/run_workflow_2.py
 ```
 
-The second workflow coordinates the individual Python scripts responsible for data integration, post-integration profiling, analysis, and visualization.
+The second automated workflow is orchestrated by [run_workflow_2.py](scripts/run_workflow_2.py), which executes the following scripts in sequence:
 
 | Script | Purpose |
 |--------|---------|
-| [integrated_hospitals.py](scripts/integrated_hospitals.py) | Transforms and integrates the three cleaned datasets using Facility ID. |
-| [profile_integrated_data.py](scripts/profile_integrated_data.py) | Evaluates the structure, completeness, and quality of the integrated dataset. |
-| [analyze_hospitals.py](scripts/analyze_hospitals.py) | Performs statistical analysis and generates analytical tables and visualizations. |
+| [integrated_hospitals.py](scripts/integration/integrated_hospitals.py) | Transforms and integrates the three cleaned datasets using Facility ID. |
+| [profile_integrated_data.py](scripts/integration/profile_integrated_data.py) | Evaluates the structure, completeness, and quality of the integrated dataset. |
+| [analyze_hospitals.py](scripts/analysis/analyze_hospitals.py) | Performs statistical analysis and generates analytical tables and visualizations. |
 
 DuckDB is used to transform the HCAHPS and Complications and Deaths datasets from long to wide format before integrating them with the Hospital General Information dataset through left joins using Facility ID.
 
@@ -507,3 +522,53 @@ Machine-readable descriptive metadata is provided in JSON-LD format using the [S
 The software developed as part of this project is distributed under the [MIT License](https://opensource.org/license/mit), while data licensing information is documented separately in `data_license.md` under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). References to the original CMS datasets and software tools are also provided to ensure appropriate attribution.
 
 Together, these artifacts support the reproducibility, transparency, accessibility, and reuse of our project.
+
+## References
+
+### Data Sources
+
+- Centers for Medicare & Medicaid Services (CMS). (n.d.). *Hospital General Information*. Provider Data Catalog. https://data.cms.gov/provider-data/dataset/xubh-q36u
+
+- Centers for Medicare & Medicaid Services (CMS). (n.d.). *HCAHPS Patient Survey*. Provider Data Catalog. https://data.cms.gov/provider-data/dataset/dgck-syfz
+
+- Centers for Medicare & Medicaid Services (CMS). (n.d.). *Complications and Deaths - Hospital*. Provider Data Catalog. https://data.cms.gov/provider-data/dataset/ynj2-r877
+
+- Centers for Medicare & Medicaid Services (CMS). (n.d.). *Hospital Data Documentation*. https://data.cms.gov/provider-data/topics/hospitals/about-data/
+
+### Software and Tools
+
+- Python Software Foundation. (n.d.). *Python* [Computer software]. https://www.python.org/
+
+- The pandas development team. (n.d.). *pandas* (Version 2.2.3) [Computer software]. https://pandas.pydata.org/
+
+- Matplotlib Development Team. (n.d.). *Matplotlib* (Version 3.10.0) [Computer software]. https://matplotlib.org/
+
+- SciPy Developers. (n.d.). *SciPy* (Version 1.16.3) [Computer software]. https://scipy.org/
+
+- DuckDB. (n.d.). *DuckDB* (Version 1.3.2) [Computer software]. https://duckdb.org/
+
+- OpenRefine. (n.d.). *OpenRefine* (Version 3.10.0) [Computer software]. https://openrefine.org/
+
+- Google. (n.d.). *Google Colaboratory*. https://colab.research.google.com/
+
+- Git. (n.d.). *Git* [Computer software]. https://git-scm.com/
+
+- GitHub. (n.d.). *GitHub*. https://github.com/
+
+- Project Jupyter. (n.d.). *Jupyter Notebook* [Computer software]. https://jupyter.org/
+
+- Waskom, M. L. (2021). *seaborn: Statistical data visualization*. Journal of Open Source Software, 6(60), 3021. https://doi.org/10.21105/joss.03021
+
+### Data Management and Methodology
+
+- U.S. Geological Survey (USGS). (n.d.). *Data Lifecycle: USGS Science Data Lifecycle Model*. https://www.usgs.gov/data-management/data-lifecycle
+
+### Metadata and Licensing
+
+- Schema.org. (n.d.). *Dataset*. https://schema.org/Dataset
+
+- Schema.org. (n.d.). *Schema.org Validator*. https://validator.schema.org/
+
+- Creative Commons. (n.d.). *CC0 1.0 Universal Public Domain Dedication*. https://creativecommons.org/publicdomain/zero/1.0/
+
+- Open Source Initiative. (n.d.). *The MIT License*. https://opensource.org/license/mit
