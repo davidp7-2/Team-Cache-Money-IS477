@@ -431,7 +431,7 @@ outputs/
 |---------------|-------------|
 | Correlation heatmap | [correlation_heatmap.png](outputs/figures/correlation_heatmap.png) |
 | Nurse communication and pneumonia mortality | [nurse_vs_pneumonia.png](outputs/figures/nurse_vs_pneumonia.png) |
-| Nurse communication and heart failure mortality | [nurse_vs_heart_failure.png (outputs/figures/nurse_vs_heart_failure.png) |
+| Nurse communication and heart failure mortality | [nurse_vs_heart_failure.png] (outputs/figures/nurse_vs_heart_failure.png) |
 | Patient rating and PSI 90 | [rating_vs_psi90.png](outputs/figures/rating_vs_psi90.png) |
 
 #### Analytical Tables
