@@ -147,7 +147,6 @@ The cleaning operations can be reproduced by applying the [Complications and Dea
 
 After cleaning, the three datasets were combined using Python and DuckDB SQL through the [Data Integration Script](scripts/integration/integrated_hospitals.py). Facility ID acted as the common identifier across the sources. The complete integration strategy, transformations, and validation procedures are documented in our [Data Integration Documentation](docs/data_integration.md).
 
-B. Integrated dataset validation
 Because the HCAHPS and Complications and Deaths datasets contained multiple records per hospital, they needed to be reorganized. SQL PIVOT was used to convert each of the individual patient experiences and clinical outcome measures into different columns for each hospital. This created one record per hospital. The transformed datasets were then joined to Hospital General Information using LEFT JOIN. Hospital General Information acted as the primary dataset which ensured that all 5,419 original entries remained in the final integrated dataset even if patient experience or clinical outcome scores were not available for a particular hospital.
 
 The final [integrated hospital dataset](data/integrated/integrated_hospitals.csv) was evaluated using the [post-integration profiling script](scripts/integration/profile_integrated_data.py). Definitions and data types for the integrated variables are available in our [Data Dictionary](docs/data_dictionary.md).
@@ -247,7 +246,8 @@ git checkout final-project
 To avoid potential conflicts with previously installed Python packages, users are encouraged to create a virtual environment.
 
 ```bash
-python -m venv .venv```
+python -m venv .venv
+```
 
 Activate the virtual environment using the appropriate command for your operating system.
 
@@ -316,11 +316,11 @@ Upon successful execution, the datasets will be prepared for the OpenRefine clea
 
 The following dataset dimensions are expected before cleaning:
 
-| Output Filename | Rows | Columns |
-|-----------------|-----:|--------:|
-| [Hospital-General-Information-Cleaned.csv](data/csv/Hospital-General-Information-Cleaned.csv) | 5,419 | 9 |
-| [HCAHPS-Survey-Cleaned.csv](data/csv/HCAHPS-Survey-Cleaned.csv) | 52,657 | 10 |
-| [Complications-Deaths-Cleaned.csv](data/csv/Complications-Deaths-Cleaned.csv) | 95,740 | 18 |
+| Dataset | Rows | Columns |
+|---------|-----:|--------:|
+| [Hospital General Information](data/raw/Hospital_General_Information.csv) | 5,419 | 38 |
+| [Reduced HCAHPS Patient Survey](data/raw/HCAHPS_Patient_Survey_Reduced.csv) | 52,657 | 11 |
+| [Complications and Deaths](data/raw/Complications_and_Deaths-Hospital.csv) | 95,740 | 18 |
 
 All three original input files should successfully pass the SHA-256 integrity verification before proceeding to the next stage.
 
@@ -329,6 +329,16 @@ All three original input files should successfully pass the SHA-256 integrity ve
 Following the successful execution of Workflow 1, the three datasets must be cleaned using [OpenRefine](https://openrefine.org/).
 
 Since OpenRefine requires manual interaction, the project includes JSON operation histories that preserve the cleaning transformations applied to each dataset. The recipes are available in the [openrefine/](openrefine/) directory.
+
+#### Input Datasets
+
+The following files must be imported separately into OpenRefine after successfully executing Workflow 1.
+
+| Dataset | Input File |
+|---------|------------|
+| Hospital General Information | [Hospital_General_Information.csv](data/raw/Hospital_General_Information.csv) |
+| HCAHPS Patient Survey | [HCAHPS_Patient_Survey_Reduced.csv](data/raw/HCAHPS_Patient_Survey_Reduced.csv) |
+| Complications and Deaths | [Complications_and_Deaths-Hospital.csv](data/raw/Complications_and_Deaths-Hospital.csv) |
 
 #### OpenRefine Cleaning Recipes
 
@@ -513,7 +523,16 @@ To promote reproducibility, transparency, and reuse, the GitHub repository inclu
 | [Integrated Dataset](data/integrated/) | Final hospital-level integrated dataset. |
 | [Analytical Outputs](outputs/) | Final analytical tables and visualizations. |
 | [LICENSE](LICENSE) | MIT License for project software. |
-| [data_license.md](data_license.md) | Data licensing and redistribution documentation. |
+| [data_license.md](docs/data_license.md) | Data licensing and redistribution documentation. |
+| [Data Acquisition Documentation](docs/data_acquisition.md) | Data sources, acquisition procedures, and integrity verification. |
+| [Data Quality Assessment](docs/data_quality_assessment.md) | Pre-integration and post-integration quality assessments. |
+| [Data Cleaning Documentation](docs/data_cleaning.md) | Cleaning operations and their justification. |
+| [Data Integration Documentation](docs/data_integration.md) | Integration methodology and validation. |
+| [Storage and Organization](docs/storage_organization.md) | Repository structure and storage strategy. |
+| [Data Dictionary](docs/data_dictionary.md) | Variable definitions and data types. |
+| [Machine-Readable Metadata](docs/metadata.json) | Schema.org Dataset metadata. |
+| [Workflow 1](scripts/run_workflow_1.py) | Automated acquisition and pre-integration profiling. |
+| [Workflow 2](scripts/run_workflow_2.py) | Automated integration, profiling, and analysis. |
 
 A data dictionary is included in the repository to describe the variables contained in the integrated dataset and support the interpretation of our analytical results.
 
